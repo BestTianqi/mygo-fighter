@@ -17,19 +17,18 @@ export function floorHeight(match: Match, x: number): number {
         break;
       }
   }
-  return (
-    base +
-    Math.max(
-      0,
-      ...(match.options.terrain?.hills || []).map((p) =>
-        x <= p.left || x >= p.right
-          ? 0
-          : x < p.peak
-            ? ((x - p.left) / (p.peak - p.left)) * p.height
-            : ((p.right - x) / (p.right - p.peak)) * p.height,
-      ),
-    )
-  );
+  const hills = match.options.terrain?.hills;
+  if (!hills?.length) return base;
+  let rise = 0;
+  for (const p of hills) {
+    if (x <= p.left || x >= p.right) continue;
+    const ratio =
+      x < p.peak
+        ? (x - p.left) / (p.peak - p.left)
+        : (p.right - x) / (p.right - p.peak);
+    rise = Math.max(rise, ratio * p.height);
+  }
+  return base + rise;
 }
 
 export function surfaceBelow(
@@ -163,8 +162,17 @@ export function separate(match: Match): void {
   for (let first = 0; first < match.playerCount; first++)
     for (let second = first + 1; second < match.playerCount; second++) {
       if (!match.active(first) || !match.active(second)) continue;
-      const bodies = [match.fighters[first], match.fighters[second]];
-      const [a, b] = bodies;
+      const a = match.fighters[first],
+        b = match.fighters[second];
+      const dx = b.x - a.x,
+        gap = Math.abs(dx);
+      if (
+        gap >= FEEL.bodyGap ||
+        Math.abs(a.y - b.y) > 34 * FEEL.scale ||
+        a.dashMs ||
+        b.dashMs
+      )
+        continue;
       // A confirmed headbutt can pass its victim and reach the next body.
       if (
         (MOVES[a.attack ?? ""]?.nonoka === "headbutt" &&
@@ -175,11 +183,7 @@ export function separate(match: Match): void {
           b.attackMs <= MOVES[b.attack!].end)
       )
         continue;
-      if (Math.abs(a.y - b.y) > 34 * FEEL.scale || a.dashMs || b.dashMs)
-        continue;
-      const dx = b.x - a.x,
-        gap = Math.abs(dx);
-      if (gap >= FEEL.bodyGap) continue;
+      const bodies = [a, b];
       const onFloor = bodies.map(
         (f) =>
           match.grounded(f) && Math.abs(f.y - match.floorHeight(f.x)) < 0.1,

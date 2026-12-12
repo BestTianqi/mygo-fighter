@@ -9,8 +9,14 @@ import { backgroundVideoEnabled } from "./backgroundVideoEnabled";
 
 function videoUrls(assets: Assets, config: MatchConfig) {
   const urls = new Set<string>();
-  if (config.rules?.disableSupers || !backgroundVideoEnabled()) return urls;
-  for (const character of new Set(config.teams?.flat() ?? config.characters)) {
+  if (
+    assets.edition === "lite" ||
+    config.rules?.disableSupers ||
+    !backgroundVideoEnabled()
+  )
+    return urls;
+  // Pin only current fighters. The roster is refreshed on wheel swaps and respawns.
+  for (const character of new Set(config.characters)) {
     const forms: FighterIdentity[] = [{ character }];
     if (!config.rules?.disableTransform) {
       if (character === 2) forms.push({ character, penguin: true });
@@ -29,6 +35,18 @@ function videoUrls(assets: Assets, config: MatchConfig) {
     }
   }
   return urls;
+}
+
+export function releaseSuperVideos(
+  videos: ReadonlyMap<string, HTMLVideoElement>,
+) {
+  for (const video of videos.values()) releaseVideo(video);
+}
+
+function releaseVideo(video: HTMLVideoElement) {
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
 }
 
 function loadVideo(url: string, signal: AbortSignal) {
@@ -68,8 +86,43 @@ export async function prepareSuperVideos(
   signal: AbortSignal,
   onProgress: (fraction: number) => void,
 ) {
-  const urls = [...videoUrls(assets, config)];
+  return preload([...videoUrls(assets, config)], signal, onProgress);
+}
+
+/** Rotate only the decoders that belong to a departing fighter. Keep the
+ * survivor's element (possibly playing in a three-way battle) untouched. */
+export function rotateSuperVideos(
+  assets: Assets,
+  config: MatchConfig,
+  current: ReadonlyMap<string, HTMLVideoElement>,
+  signal: AbortSignal,
+  publish: (videos: ReadonlyMap<string, HTMLVideoElement>) => void,
+) {
+  const wanted = videoUrls(assets, config);
+  const retained = new Map(current);
+  for (const [url, video] of current) {
+    if (wanted.delete(url)) continue;
+    retained.delete(url);
+    releaseVideo(video);
+  }
+  if (retained.size !== current.size) publish(retained);
+  if (!wanted.size) return;
+  return preload([...wanted], signal, () => {}).then((loaded) => {
+    if (signal.aborted) releaseSuperVideos(loaded);
+    else if (loaded.size) publish(new Map([...retained, ...loaded]));
+  });
+}
+
+async function preload(
+  urls: string[],
+  signal: AbortSignal,
+  onProgress: (fraction: number) => void,
+) {
   const videos = new Map<string, HTMLVideoElement>();
+  if (!urls.length || signal.aborted) {
+    onProgress(1);
+    return videos;
+  }
   const deadline = new AbortController();
   const cancel = () => deadline.abort();
   const timeout = setTimeout(cancel, 12000);
@@ -89,6 +142,10 @@ export async function prepareSuperVideos(
       await Promise.all(
         Array.from({ length: Math.min(3, urls.length) }, worker),
       );
+    if (signal.aborted) {
+      releaseSuperVideos(videos);
+      videos.clear();
+    }
     onProgress(1);
     return videos;
   } finally {

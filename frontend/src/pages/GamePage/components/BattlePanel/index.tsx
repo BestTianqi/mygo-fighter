@@ -3,6 +3,7 @@ import type { Assets } from "../../../../assets/objects/Assets";
 import { schemeFor } from "../../../../game/controls";
 import { bandFor } from "../../../../game/bands";
 import type { GameView } from "../../objects/GameView";
+import { SuperCharge } from "./SuperCharge";
 import { superStageTransition } from "../../functions/superStageTransition";
 import { backgroundVideoEnabled } from "../../runtime/display/backgroundVideoEnabled";
 import { BattleConnection } from "./BattleConnection";
@@ -123,6 +124,7 @@ export function BattlePanel({
         onClearCutin={(side) => runtime?.clearCutin(side)}
         hud={!mobile && hud}
       >
+        {assets.edition === "lite" && <SuperCharge view={view} />}
         {!immersive && (
           <>
             <FinishOverlay

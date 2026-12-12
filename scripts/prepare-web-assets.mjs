@@ -1,146 +1,159 @@
+import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
   cp,
   mkdir,
   readFile,
+  readdir,
   realpath,
   rm,
-  unlink,
   writeFile,
 } from "node:fs/promises";
-import { join, relative, resolve, sep } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mediaUrls, projectEdition, remapFrames } from "./web-catalog.mjs";
 
 const workspace = fileURLToPath(new URL("../", import.meta.url));
-const regenerate =
-  "Run python tools/optimize_web_assets.py to regenerate web assets.";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-
-function rewrite(value, replacements, references) {
-  if (typeof value === "string") {
-    if (value.startsWith("/media/")) references.add(value);
-    return replacements.get(value) ?? value;
-  }
-  if (Array.isArray(value))
-    return value.map((item) => rewrite(item, replacements, references));
-  if (value && typeof value === "object")
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        rewrite(item, replacements, references),
-      ]),
-    );
-  return value;
+const valid = /^\/media\/[a-f0-9]{20}\.(webp|png|mp3|mp4)$/;
+async function loadCatalog(path) {
+  const manifest = JSON.parse(await readFile(path, "utf8"));
+  if (manifest.version !== 1 || !Array.isArray(manifest.entries))
+    throw new Error("Invalid manifest: " + path);
+  return manifest.entries;
+}
+async function checked(file, url, expectedHash, expectedBytes) {
+  const bytes = await readFile(file);
+  const digest = hash(bytes);
+  if (
+    !url.startsWith("/media/" + digest.slice(0, 20) + ".") ||
+    (expectedHash !== undefined && digest !== expectedHash) ||
+    (expectedBytes !== undefined && expectedBytes !== bytes.length)
+  )
+    throw new Error("Media hash or size mismatch: " + file);
+  return bytes;
 }
 
-export async function prepareWebAssets(root = workspace) {
+// Published bundles keep one copy of the game media. Only developer checkouts
+// have the much larger editable source artwork and the derivative catalogs.
+export async function prepareWebAssets(root = workspace, edition = "full") {
   root = await realpath(root);
-  const original = join(root, "frontend/public");
+  const source = join(
+    root,
+    existsSync(join(root, "edition.json"))
+      ? "frontend/dist"
+      : "frontend/public",
+  );
   const optimized = join(root, "assets/optimized-web");
-  const destination = resolve(root, "output/web-public");
-  let manifest;
-  try {
-    manifest = JSON.parse(
-      await readFile(join(optimized, "manifest.json"), "utf8"),
-    );
-  } catch (error) {
-    throw new Error(`Cannot read optimized web manifest. ${regenerate}`, {
-      cause: error,
-    });
-  }
-  if (manifest.version !== 1 || !Array.isArray(manifest.entries))
-    throw new Error(`Unsupported optimized web manifest. ${regenerate}`);
-  const assets = JSON.parse(
-    await readFile(join(original, "assets.json"), "utf8"),
-  );
-  const references = new Set();
-  rewrite(assets, new Map(), references);
+  const input = JSON.parse(await readFile(join(source, "assets.json"), "utf8"));
+  const original = mediaUrls(input);
+  for (const url of original)
+    if (!valid.test(url)) throw new Error("Invalid media URL: " + url);
+  const sources = new Map();
   const replacements = new Map();
-  for (const entry of manifest.entries) {
-    if (
-      !/^\/media\/[a-f0-9]{20}\.webp$/.test(entry.source) ||
-      !/^\/media\/[a-f0-9]{20}\.webp$/.test(entry.output) ||
-      replacements.has(entry.source) ||
-      entry.source === entry.output
-    )
-      throw new Error(
-        `Invalid optimized web entry: ${entry.source}. ${regenerate}`,
-      );
-    if (!references.has(entry.source))
-      throw new Error(
-        `Optimized source is no longer referenced: ${entry.source}. ${regenerate}`,
-      );
-    for (const [label, directory, url, expectedHash, expectedBytes] of [
-      ["Source", original, entry.source, entry.sourceSha256, entry.sourceBytes],
-      ["Optimized", optimized, entry.output, entry.sha256, entry.bytes],
-    ]) {
-      let bytes;
-      try {
-        bytes = await readFile(join(directory, url.slice(1)));
-      } catch (error) {
-        throw new Error(`${label} image is missing: ${url}. ${regenerate}`, {
-          cause: error,
-        });
-      }
-      const actualHash = hash(bytes);
+  let catalog;
+  if (input.edition) {
+    if (input.edition !== "full" && input.edition !== "lite")
+      throw new Error("Unknown prepared edition");
+    const bundle = JSON.parse(
+      await readFile(join(root, "edition.json"), "utf8"),
+    );
+    if (bundle.edition !== input.edition)
+      throw new Error("Release edition mismatch");
+    for (const [path, name] of Object.entries(bundle.imports ?? {})) {
       if (
-        actualHash !== expectedHash ||
-        bytes.length !== expectedBytes ||
-        url !== `/media/${actualHash.slice(0, 20)}.webp`
+        !/^assets\/(?:fonts|ui\/fight-posters)\/[\w-]+\.(?:woff2|webp)$/.test(
+          path,
+        ) ||
+        !/^[\w-]+\.(?:woff2|webp)$/.test(name)
       )
-        throw new Error(
-          `${label} image hash or size changed: ${url}. ${regenerate}`,
-        );
+        throw new Error("Invalid bundled import");
+      // Preserve user edits when rebuilding an already expanded project.
+      if (!existsSync(join(root, path)))
+        await cp(join(source, "assets", name), join(root, path));
     }
-    replacements.set(entry.source, entry.output);
+    catalog = input;
+  } else {
+    const layouts = await loadCatalog(join(optimized, "manifest.json"));
+    const cinema = await loadCatalog(join(optimized, "cinema/manifest.json"));
+    const seen = new Set();
+    for (const item of [...layouts, ...cinema]) {
+      const { source: url, output } = item;
+      const movie = url.endsWith(".mp4");
+      if (
+        !original.has(url) ||
+        seen.has(url) ||
+        (!movie && !url.endsWith(".webp"))
+      )
+        throw new Error("Stale or duplicate derivative: " + url);
+      seen.add(url);
+      await checked(
+        join(source, url.slice(1)),
+        url,
+        item.sourceSha256,
+        item.sourceBytes,
+      );
+      if (movie && item.mode === "art") continue;
+      if (
+        !valid.test(output) ||
+        !output.endsWith(movie ? ".mp4" : ".webp") ||
+        output === url ||
+        !Number.isSafeInteger(item.bytes) ||
+        !item.sha256
+      )
+        throw new Error("Invalid web derivative for " + url);
+      const file = movie
+        ? join(optimized, "cinema", output.slice(7))
+        : join(optimized, output.slice(1));
+      sources.set(output, { file, ...item });
+      if (!movie) replacements.set(url, output);
+    }
+    remapFrames(input, layouts);
+    catalog = projectEdition(input, edition, cinema);
+    catalog = JSON.parse(
+      JSON.stringify(catalog, (_, v) => replacements.get(v) ?? v),
+    );
   }
-
-  // Only this known generated directory may be cleared. Resolve its parent
-  // first so an output junction cannot redirect recursive deletion elsewhere.
+  const published = mediaUrls(catalog);
   await mkdir(join(root, "output"), { recursive: true });
-  const outputDirectory = await realpath(join(root, "output"));
-  const withinRoot = relative(root, outputDirectory);
-  if (
-    withinRoot !== "output" ||
-    destination !== join(outputDirectory, "web-public")
-  )
-    throw new Error(`Refusing to clear web-public outside ${root}${sep}output`);
+  const parent = await realpath(join(root, "output"));
+  if (relative(root, parent) !== "output")
+    throw new Error("Unsafe build output");
+  const destination = join(parent, "web-public");
   await rm(destination, { recursive: true, force: true });
-  await cp(original, destination, { recursive: true });
-  for (const entry of manifest.entries) {
-    await unlink(join(destination, entry.source.slice(1)));
-    await cp(
-      join(optimized, entry.output.slice(1)),
-      join(destination, entry.output.slice(1)),
-    );
+  await mkdir(join(destination, "media"), { recursive: true });
+  for (const file of await readdir(source)) {
+    if (!["media", "assets.json", "assets", "index.html"].includes(file))
+      await cp(join(source, file), join(destination, file), {
+        recursive: true,
+      });
   }
-  const published = rewrite(assets, replacements, new Set());
-  const publishedReferences = new Set();
-  rewrite(published, new Map(), publishedReferences);
-  const expectedReferences = new Set(
-    [...references].map((url) => replacements.get(url) ?? url),
-  );
-  if (
-    publishedReferences.size !== expectedReferences.size ||
-    [...expectedReferences].some((url) => !publishedReferences.has(url))
-  )
-    throw new Error(
-      "Published media references differ from the original asset catalog.",
+  // Copy only the reachable closure once, including in the cinema-free edition.
+  for (const url of published) {
+    if (
+      !valid.test(url) ||
+      (catalog.edition === "lite" && url.endsWith(".mp4"))
+    )
+      throw new Error("Unexpected published media: " + url);
+    const row = sources.get(url);
+    const bytes = await checked(
+      row?.file ?? join(source, url.slice(1)),
+      url,
+      row?.sha256,
+      row?.bytes,
     );
-  for (const url of publishedReferences) {
-    if (!/^\/media\/[a-f0-9]{20}\.(webp|png|mp3|mp4)$/.test(url))
-      throw new Error(`Invalid published media URL: ${url}`);
-    const bytes = await readFile(join(destination, url.slice(1)));
-    if (!url.startsWith(`/media/${hash(bytes).slice(0, 20)}.`))
-      throw new Error(`Published media hash mismatch: ${url}`);
+    await writeFile(join(destination, url.slice(1)), bytes);
   }
-  await writeFile(join(destination, "assets.json"), JSON.stringify(published));
+  await writeFile(join(destination, "assets.json"), JSON.stringify(catalog));
   console.log(
-    `Prepared web assets: ${replacements.size} optimized images, ${publishedReferences.size} media references.`,
+    "Prepared " +
+      catalog.edition +
+      " edition with " +
+      published.size +
+      " media files.",
   );
   return destination;
 }
-
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)

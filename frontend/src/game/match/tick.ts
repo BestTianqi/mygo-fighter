@@ -1,7 +1,10 @@
 import { MOVES, ROSTER, ROUND_END_TIMING, WORLD, bandFor } from "../combatData";
+import { activeFrame } from "../data/strikePose";
 import type { Match } from "../engine";
 import type { Input } from "../objects/Input";
-import type { Move, Pulse } from "../objects/Move";
+import type { Pulse } from "../objects/Move";
+import type { HitImpact } from "./hits";
+import { meleeImpact, meleeShape } from "./collision";
 import { resolveBrawlKOs, updateBrawlRespawns } from "./rounds";
 import { bufferImpactMotion } from "./commands";
 import { clamp } from "./combatMath";
@@ -148,7 +151,7 @@ function resolveContacts(match: Match, inputs: Input[]): void {
     side: number;
     target: number;
     attack: string;
-    impact: Partial<Move>;
+    impact: HitImpact;
     x?: number;
     y?: number;
   }[] = [];
@@ -156,7 +159,6 @@ function resolveContacts(match: Match, inputs: Input[]): void {
   for (let side = 0; side < match.playerCount; side++) {
     if (!match.active(side)) continue;
     const f = match.fighters[side],
-      other = match.fighters[match.targetSide(side)],
       move = MOVES[f.attack ?? ""];
     if (
       move?.lifestealBuff &&
@@ -203,8 +205,7 @@ function resolveContacts(match: Match, inputs: Input[]): void {
     }
     if (
       !move ||
-      f.attackMs < move.start ||
-      f.attackMs > move.end ||
+      !activeFrame(f, move) ||
       (f.hit &&
         (move.projectile ||
           move.delayedArea ||
@@ -216,6 +217,8 @@ function resolveContacts(match: Match, inputs: Input[]): void {
       // Acquisition happens once. Moving into a missed seal later cannot capture you.
       if (!f.hit) {
         f.hit = true;
+        const target = match.targetSide(side);
+        const other = match.fighters[target];
         const inside = match.meleeConnects(
           f,
           other,
@@ -225,7 +228,7 @@ function resolveContacts(match: Match, inputs: Input[]): void {
         );
         if (other.hp > 0 && inside && !match.invulnerable(other)) {
           f.binding = {
-            target: match.targetSide(side),
+            target,
             x: other.x,
             y: other.y,
           };
@@ -399,31 +402,42 @@ function resolveContacts(match: Match, inputs: Input[]): void {
     const vertical =
       move.vertical ||
       (f.attack === "special" ? profile.specialVertical || 130 : 88);
+    const shape = meleeShape(f, move, reach, vertical);
     const headbutt = move.nonoka === "headbutt";
+    const perTarget = match.isBrawl && move.category !== "throw" && !headbutt;
+    const strike = pulse ?? -1;
     let connected = false;
-    for (const target of match.enemySides(side)) {
+    const targets = match.enemySides(side);
+    // Throws acquire one body. Check the closest eligible opponent first even
+    // when the opponent farther down the lane has a lower player index.
+    if (move.category === "throw" && targets.length > 1)
+      targets.sort(
+        (a, b) =>
+          Math.abs(match.fighters[a].x - f.x) -
+          Math.abs(match.fighters[b].x - f.x),
+      );
+    for (const target of targets) {
       const other = match.fighters[target];
-      if (move.category !== "throw") {
+      if (move.category !== "throw" && other.summons) {
         const group = other.summons;
-        for (const unit of [...(group?.units || [])]) {
-          const mark = `${target}:${group!.bornAt}:${unit.id}:${pulse ?? "strike"}`;
-          if (
-            !f.minionHitMarks.includes(mark) &&
-            match.meleeConnects(f, unit, move, reach, vertical)
-          ) {
+        for (const unit of group.units) {
+          const mark = `${target}:${group.bornAt}:${unit.id}:${pulse ?? "strike"}`;
+          if (!f.minionHitMarks.includes(mark) && meleeImpact(shape, unit)) {
             f.minionHitMarks.push(mark);
             match.hitMinion(side, unit, f.attack!, impact);
           }
         }
       }
-      if (
-        (headbutt ? f.hitMarks.includes(target) : f.hit) ||
-        (move.pulses && f.hitMarks.includes(pulse!)) ||
-        !match.meleeConnects(f, other, move, reach, vertical) ||
-        other.knockdown > 0 ||
-        match.invulnerable(other)
-      )
-        continue;
+      // A later entrant may still be hit within this active window. A block,
+      // parry or hit consumes only that opponent's opportunity for this pulse.
+      const used = perTarget
+        ? f.meleeHits?.[target] === strike
+        : headbutt
+          ? f.hitMarks.includes(target)
+          : move.pulses
+            ? f.hitMarks.includes(pulse!)
+            : f.hit;
+      if (used || match.invulnerable(other)) continue;
       if (
         move.category === "throw" &&
         (!match.grounded(f) ||
@@ -432,7 +446,10 @@ function resolveContacts(match: Match, inputs: Input[]): void {
           other.stun)
       )
         continue;
+      const contact = meleeImpact(shape, other);
+      if (!contact) continue;
       connected = true;
+      if (perTarget) (f.meleeHits ??= {})[target] = strike;
       // A traveling headbutt may meet another opponent later in the rush,
       // but cannot hit the same opponent again, even after block or parry.
       if (headbutt) f.hitMarks.push(target);
@@ -442,6 +459,7 @@ function resolveContacts(match: Match, inputs: Input[]): void {
         attack: f.attack!,
         impact: {
           ...impact,
+          contact,
           beatEligible:
             f.character === 4 && move.category === "normal" && !f.beatGranted,
         },
@@ -450,12 +468,13 @@ function resolveContacts(match: Match, inputs: Input[]): void {
       if (move.category === "throw") break;
     }
     if (connected) {
-      if (move.pulses) f.hitMarks.push(pulse!);
-      else if (!headbutt) f.hit = true;
+      if (move.pulses) {
+        if (f.hitMarks.at(-1) !== pulse) f.hitMarks.push(pulse!);
+      } else if (!headbutt) f.hit = true;
     }
   }
   for (const hit of hits)
-    match.hit(hit.side, hit.attack, hit.x!, hit.y!, hit.impact, hit.target);
+    match.hit(hit.side, hit.attack, hit.x, hit.y, hit.impact, hit.target);
   // Grant after the opening strike, even on a whiff. Recasts refresh the
   // duration rather than stacking rates; a defeated caster cannot gain it.
   for (const buff of releaseBuffs) {
@@ -469,9 +488,9 @@ function resolveContacts(match: Match, inputs: Input[]): void {
       duration: buff.duration,
     });
   }
-  match.updateSummons();
-  match.updateAreas();
-  match.updateWaves();
+  if (match.fighters.some((f) => f.summons)) match.updateSummons();
+  if (match.areas.length) match.updateAreas();
+  if (match.waves.length) match.updateWaves();
   match.updateBindings();
   match.previous = inputs.map((input) => ({ ...input }));
   if (match.isBrawl) {

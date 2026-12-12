@@ -2,6 +2,7 @@ import { bandFor, FEEL, MOVES } from "../combatData";
 import type { Match } from "../engine";
 import type { Input } from "../objects/Input";
 import { startBufferedAttack } from "./bufferedAttack";
+import { strikeInput } from "./commands";
 import { integrateMovement, updateMovement } from "./movement";
 
 /** One fixed fighter step: timers, input/guard, buffered action, then movement. */
@@ -85,7 +86,6 @@ export function updateFighter(match: Match, side: number, input: Input): void {
     if (f.facing !== facing) f.motion = [];
     f.facing = facing;
   }
-  match.recordDirection(f, input);
   const ground = match.grounded(f),
     oldY = f.y,
     onFloor = ground && Math.abs(f.y - match.floorHeight(f.x)) < 0.1;
@@ -120,7 +120,9 @@ export function updateFighter(match: Match, side: number, input: Input): void {
     f.dashDirection =
       Number(!!gesture.right) - Number(!!gesture.left) || f.facing;
   }
-  let requested = match.resolveAttack(f, input, pressed);
+  const command = strikeInput(input, pressed);
+  match.recordDirection(f, command);
+  let requested = match.resolveAttack(f, command, pressed);
   const transform = bandFor(f.character).transform;
   if (transform && requested === transform.move) {
     let transformed = false;
@@ -145,7 +147,7 @@ export function updateFighter(match: Match, side: number, input: Input): void {
     requested = transformed
       ? match.resolveAttack(
           f,
-          { ...input, transform: false },
+          { ...command, transform: false },
           (key) => key !== "transform" && pressed(key),
         )
       : null;
@@ -159,6 +161,7 @@ export function updateFighter(match: Match, side: number, input: Input): void {
     )
   ) {
     f.buffer = requested;
+    f.bufferCrouch = !!command.crouch;
     f.bufferMs =
       MOVES[requested].category === "normal"
         ? FEEL.normalBuffer

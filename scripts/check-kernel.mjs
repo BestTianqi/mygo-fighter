@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { evaluate } from "./kernel.mjs";
+import { catalogRoot, evaluate } from "./kernel.mjs";
 
-const root = new URL("../frontend/public/", import.meta.url);
+const root = catalogRoot;
 const stagesSource = new URL("../scripts/stages.json", import.meta.url);
 
 const kernel = await evaluate("frontend/src/game/combatData.ts", [
@@ -22,7 +22,9 @@ const { defineBand, validateBands } = contract;
 for (let id = 0; id < ROSTER.length; id++) {
   const band = bandFor(id);
   if (!band.characters.some((character) => character.id === id))
-    throw new Error(`bandFor(${id}) returned ${band.id}, which does not own it`);
+    throw new Error(
+      `bandFor(${id}) returned ${band.id}, which does not own it`,
+    );
 }
 for (const invalid of [-1, ROSTER.length, 999])
   try {
@@ -47,12 +49,16 @@ for (const band of BANDS) {
       if (!(row.key in MOVES))
         throw new Error(`Missing move ${row.key} in ${band.id}`);
     if (!band.schemeFor({ character: character.id }).base.length)
-      throw new Error(`Band ${band.id} character ${character.id} has no scheme`);
+      throw new Error(
+        `Band ${band.id} character ${character.id} has no scheme`,
+      );
   }
 }
 
 // 3. The manifest and the runtime stage catalog follow the kernel roster.
-const manifest = JSON.parse(await readFile(new URL("assets.json", root), "utf8"));
+const manifest = JSON.parse(
+  await readFile(new URL("assets.json", root), "utf8"),
+);
 if (manifest.characters.length !== ROSTER.length)
   throw new Error(
     `assets.json has ${manifest.characters.length} characters, kernel has ${ROSTER.length}`,
@@ -100,9 +106,13 @@ if (minimal.formFor({ character: 0 }) !== "base")
 const rows = minimal.movesFor(minimal.moves, 0);
 if (rows.length !== 1 || rows[0].key !== "test_0_base_u")
   throw new Error("Default movesFor should list the band's own moves");
-if (!minimal.owns({ character: 0 }, minimal.moves.test_0_base_u, "test_0_base_u"))
+if (
+  !minimal.owns({ character: 0 }, minimal.moves.test_0_base_u, "test_0_base_u")
+)
   throw new Error("Default owns should accept the band's own moves");
-if (minimal.owns({ character: 1 }, minimal.moves.test_0_base_u, "test_0_base_u"))
+if (
+  minimal.owns({ character: 1 }, minimal.moves.test_0_base_u, "test_0_base_u")
+)
   throw new Error("Default owns should reject another band's moves");
 if (minimal.profileFor({ character: 0 }).key !== "test")
   throw new Error("Default profileFor should resolve the declared character");

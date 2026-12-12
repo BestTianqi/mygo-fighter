@@ -1,0 +1,279 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile, readdir, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { evaluate } from "./kernel.mjs";
+import { mediaUrls } from "./web-catalog.mjs";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = async (path) => JSON.parse(await readFile(path, "utf8"));
+const raw = await read(join(root, "frontend/public/assets.json"));
+const { presentationFor } = await evaluate(
+  "frontend/src/pages/GamePage/functions/presentationFor.ts",
+  ["presentationFor"],
+);
+const { schemeFor } = await evaluate("frontend/src/game/controls.ts", [
+  "schemeFor",
+]);
+const { AudioDirector } = await evaluate(
+  "frontend/src/pages/GamePage/runtime/audio/AudioDirector.ts",
+  ["AudioDirector"],
+);
+const { prepareSuperVideos, rotateSuperVideos } = await evaluate(
+  "frontend/src/pages/GamePage/runtime/display/prepareSuperVideos.ts",
+  ["prepareSuperVideos", "rotateSuperVideos"],
+);
+const { superStageTransition } = await evaluate(
+  "frontend/src/pages/GamePage/functions/superStageTransition.ts",
+  ["superStageTransition"],
+);
+const size = async (dir) => {
+  let total = 0;
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const file = join(dir, entry.name);
+    total += entry.isDirectory() ? await size(file) : (await stat(file)).size;
+  }
+  return total;
+};
+
+function atlasCheck(node, original) {
+  if (!node || typeof node !== "object") return;
+  if (typeof node.atlas === "string") {
+    for (const key of ["frames", "actionFrames"]) {
+      const props = (list) => list?.map(({ x, y, ...pose }) => pose);
+      assert.deepEqual(
+        props(node[key]),
+        props(original[key]),
+        "packed frames must retain extents, timing and pivots",
+      );
+    }
+  } else
+    for (const [key, v] of Object.entries(node)) atlasCheck(v, original[key]);
+}
+const editions = {};
+for (const variant of ["full", "lite"]) {
+  const folder = join(root, "output/editions/MyGO-Fighter-" + variant);
+  const web = join(folder, "frontend/dist");
+  const bundle = await read(join(folder, "edition.json"));
+  assert.equal(bundle.edition, variant);
+  for (const [path, name] of Object.entries(bundle.imports)) {
+    assert(
+      (await readFile(join(root, path))).equals(
+        await readFile(join(web, "assets", name)),
+      ),
+    );
+  }
+  const bytes = await size(folder);
+  assert(
+    bytes <= 50_000_000 && (await stat(folder + ".zip")).size <= 50_000_000,
+  );
+  const a = await read(join(web, "assets.json"));
+  editions[variant] = a;
+  assert.equal(a.edition, variant);
+  assert.deepEqual(
+    a.stages.map((s) => s.terrain),
+    raw.stages.map((s) => s.terrain),
+  );
+  for (const k of [
+    "memeVoices",
+    "penguinVoices",
+    "soyoVoices",
+    "summonVoices",
+    "transformMusic",
+  ])
+    assert.deepEqual(a[k], raw[k]);
+  atlasCheck(a, raw);
+  const refs = mediaUrls(a);
+  const files = await readdir(join(web, "media"));
+  assert.deepEqual(
+    new Set(files.map((s) => "/media/" + s)),
+    refs,
+    "no orphan or missing files",
+  );
+  for (const file of files) {
+    const hash = createHash("sha256")
+      .update(await readFile(join(web, "media", file)))
+      .digest("hex");
+    assert.equal(file.split(".")[0], hash.slice(0, 20));
+  }
+  const films = files.filter((s) => s.endsWith(".mp4"));
+  if (variant === "lite") {
+    assert.equal(films.length, 0);
+    assert(!a.finishVoices && !a.ultimateFinishes && !a.soyoSuperVideo);
+    assert(!JSON.stringify(a).includes("motionArt"));
+    const warm = await prepareSuperVideos(
+      a,
+      { characters: [0, 6] },
+      new AbortController().signal,
+      () => {},
+    );
+    assert.equal(warm.size, 0);
+    const director = new AudioDirector(a);
+    assert.deepEqual(
+      director.updateFinish(
+        { tick: 2, finisher: { character: 1, side: 0 } },
+        10,
+        false,
+      ),
+      { complete: true, videoMs: null },
+    );
+    assert.equal(director.finish, null);
+    director.dispose();
+  } else {
+    const approved = await read(
+      join(root, "assets/optimized-web/cinema/manifest.json"),
+    );
+    const clips = approved.entries.filter((row) => row.mode === "film");
+    assert.equal(films.length, clips.length);
+    assert(clips.length > 0);
+    for (const row of clips) {
+      assert(refs.has(row.output) && !refs.has(row.source));
+      assert(
+        row.height >= 720 &&
+          row.width * 9 === row.height * 16 &&
+          row.segments.length > 0,
+      );
+    }
+    for (const [id, forms] of Object.entries(raw.ultimateFinishes)) {
+      for (const [form, base] of Object.entries(forms)) {
+        const finish = a.ultimateFinishes[id][form];
+        assert.equal(finish.voice, base.voice);
+        assert.equal(finish.durationMs, base.durationMs);
+        assert.equal(finish.line, base.line);
+        assert(finish.video || (finish.motionArt && finish.art));
+      }
+    }
+  }
+  console.log(
+    variant,
+    bytes,
+    "bytes including source,",
+    refs.size,
+    "verified files,",
+    films.length,
+    "films",
+  );
+}
+
+// Exercise decoder rotation across a wheel change, with a live survivor.
+{
+  const old = globalThis.document;
+  const videos = [];
+  globalThis.document = {
+    createElement(tag) {
+      assert.equal(tag, "video");
+      const video = Object.assign(new EventTarget(), {
+        pause() {
+          this.paused = true;
+        },
+        removeAttribute() {
+          this.src = "";
+        },
+        load() {
+          if (this.src)
+            queueMicrotask(() => this.dispatchEvent(new Event("loadeddata")));
+        },
+      });
+      videos.push(video);
+      return video;
+    },
+  };
+  try {
+    const config = {
+      characters: [0, 1],
+      teams: [
+        [0, 2, 3],
+        [1, 4, 5],
+      ],
+    };
+    const controller = new AbortController();
+    let map = await prepareSuperVideos(
+      editions.full,
+      config,
+      controller.signal,
+      () => {},
+    );
+    const survivor = editions.full.ultimateFinishes[1].normal.video;
+    const departed = editions.full.ultimateFinishes[0].normal.video;
+    const next = editions.full.ultimateFinishes[2].normal.video;
+    const retained = map.get(survivor);
+    const discarded = map.get(departed);
+    assert(retained && discarded && !map.has(next));
+    config.characters[0] = 2;
+    await rotateSuperVideos(
+      editions.full,
+      config,
+      map,
+      controller.signal,
+      (m) => {
+        map = m;
+      },
+    );
+    assert(map.has(next) && !map.has(departed));
+    assert(discarded.paused && discarded.src === "");
+    assert.equal(map.get(survivor), retained);
+    assert(!retained.paused);
+    config.characters[0] = 3;
+    const pending = rotateSuperVideos(
+      editions.full,
+      config,
+      map,
+      controller.signal,
+      (m) => {
+        map = m;
+      },
+    );
+    controller.abort();
+    await pending;
+    assert.equal(map.get(survivor), retained);
+    assert.equal(
+      videos.filter((v) => v.src).length,
+      map.size,
+      "no stale decoders after cancellation",
+    );
+  } finally {
+    if (old) globalThis.document = old;
+    else delete globalThis.document;
+  }
+}
+
+let count = 0;
+for (const [id, forms] of Object.entries(raw.ultimateFinishes)) {
+  for (const form of Object.keys(forms)) {
+    const identity = {
+      character: Number(id),
+      penguin: form === "penguin",
+      stageForm: form === "stage",
+    };
+    const attack = schemeFor(identity).super;
+    const [base, full, lite] = [raw, editions.full, editions.lite].map((a) =>
+      presentationFor(a, identity, attack),
+    );
+    assert(
+      base?.voice && full?.voice === base.voice && lite?.voice === base.voice,
+    );
+    assert.equal(base.duration, lite.duration);
+    assert.equal(base.duration, full.duration);
+    assert(full.video || full.backdrop);
+    assert(!lite.video && !lite.videoRef && !lite.backdrop);
+    if (full.backdrop)
+      assert.equal(full.backdrop, editions.full.ultimateFinishes[id][form].art);
+    const cast = { side: 0, id: 42, attack, elapsedMs: 600 };
+    assert.equal(
+      superStageTransition([cast], [full], "fighting").showVideo,
+      true,
+    );
+    assert.deepEqual(superStageTransition([cast], [lite], "fighting"), {
+      showVideo: false,
+      stageOpacity: 1,
+      blackOpacity: 0,
+    });
+    count++;
+  }
+}
+console.log(
+  "Verified supers, voice timing, transitions and KO policy for",
+  count,
+  "forms.",
+);

@@ -29,7 +29,13 @@ function run(script, args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+const args = process.argv.slice(2);
+const toy = args[0] === "--mode" && args[1] === "toy";
+const dist = fileURLToPath(
+  new URL(toy ? "../output/toy-web/" : "dist/", frontend),
+);
 await prepareWebAssets();
+if (toy) args.push("--outDir", dist, "--emptyOutDir");
 run(require.resolve("typescript/bin/tsc"), ["--noEmit"]);
 run(require.resolve("typescript/bin/tsc"), [
   "--noEmit",
@@ -38,7 +44,7 @@ run(require.resolve("typescript/bin/tsc"), [
 ]);
 run(join(dirname(require.resolve("vite/package.json")), "bin/vite.js"), [
   "build",
-  ...process.argv.slice(2),
+  ...args,
 ]);
 
 async function directoryBytes(directory) {
@@ -52,7 +58,7 @@ async function directoryBytes(directory) {
   return bytes;
 }
 
-const bytes = await directoryBytes(fileURLToPath(new URL("dist/", frontend)));
+const bytes = await directoryBytes(dist);
 if (bytes > 50_000_000)
   throw new Error(
     `Frontend dist is ${bytes.toLocaleString("en-US")} bytes; the web publishing limit is 50,000,000 bytes. Run python tools/optimize_web_assets.py and rebuild.`,

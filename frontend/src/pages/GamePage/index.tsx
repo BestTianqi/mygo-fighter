@@ -17,6 +17,7 @@ export function GamePage({ assets }: { assets: Assets }) {
   const { runtime, view } = useGame(assets, canvas);
   useEffect(() => {
     if (
+      import.meta.env.MODE !== "toy" &&
       import.meta.env.MODE !== "pages" &&
       (launchOptions.get("online") === "1" || invitedRoom)
     )
@@ -30,6 +31,7 @@ export function GamePage({ assets }: { assets: Assets }) {
     <main className="min-h-dvh bg-void text-ivory">
       {view.screen === "menu" && (
         <MainMenu
+          edition={assets.edition}
           runtime={runtime}
           view={view}
           onResume={() => {
@@ -72,9 +74,12 @@ export function GamePage({ assets }: { assets: Assets }) {
           {view.error}
         </p>
       )}
-      {runtime && view.lobbyOpen && view.screen !== "loadingBattle" && (
-        <LanLobby runtime={runtime} view={view} assets={assets} />
-      )}
+      {import.meta.env.MODE !== "toy" &&
+        runtime &&
+        view.lobbyOpen &&
+        view.screen !== "loadingBattle" && (
+          <LanLobby runtime={runtime} view={view} assets={assets} />
+        )}
       {runtime && <GameDialogs runtime={runtime} view={view} />}
     </main>
   );

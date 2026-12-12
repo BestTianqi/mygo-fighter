@@ -5,6 +5,7 @@ import { finishArtFor } from "../../functions/finishArtFor";
 import { ultimateFinishFor } from "../../functions/ultimateFinishFor";
 import type { GameView } from "../../objects/GameView";
 import { backgroundVideoEnabled } from "../../runtime/display/backgroundVideoEnabled";
+import { MotionBackdrop } from "./MotionBackdrop";
 import { FinishBackground } from "./FinishBackground";
 import { FinishEffects } from "./FinishEffects";
 import { finishMotion } from "./functions/finishMotion";
@@ -22,12 +23,15 @@ export function FinishOverlay({
   const finish = view.roundEnd;
   if (!finish || (view.phase !== "roundOver" && view.phase !== "finished"))
     return null;
+  if (finish.finisher && assets.edition === "lite") return null;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ultimate = finish.finisher;
   const presentation = ultimate
     ? ultimateFinishFor(assets, ultimate)
     : undefined;
-  const showVideo = !!presentation?.video && backgroundVideoEnabled();
+  const showVideo =
+    !!(presentation?.video || presentation?.motionArt) &&
+    backgroundVideoEnabled();
   const waitingForVoice = !!presentation && view.finishVideoMs === null;
   const presentationMs = presentation ? (view.finishVideoMs ?? 0) : undefined;
   const motion = finishMotion(
@@ -68,6 +72,14 @@ export function FinishOverlay({
         transitionDuration,
       }}
     >
+      {showVideo && presentation?.motionArt && (
+        <MotionBackdrop
+          src={presentation.art}
+          timeMs={view.finishVideoMs ?? 0}
+          durationMs={presentation.durationMs ?? 2500}
+          line={presentation.line}
+        />
+      )}
       {showVideo && presentation?.video && (
         <FinishBackground
           key={`${finish.tick}:${presentation.video}`}

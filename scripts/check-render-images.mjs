@@ -6,6 +6,22 @@ const rendering = "frontend/src/pages/GamePage/runtime/rendering/";
 const { CanvasRenderer } = await evaluate(`${rendering}CanvasRenderer.ts`, [
   "CanvasRenderer",
 ]);
+const { Match, MOVES } = await evaluate("frontend/src/game/engine.ts", [
+  "Match",
+  "MOVES",
+]);
+const { FighterProjection } = await evaluate(
+  `${rendering}FighterProjection.ts`,
+  ["FighterProjection"],
+);
+const { createAnimator } = await evaluate(
+  `${rendering}animation/createAnimator.ts`,
+  ["createAnimator"],
+);
+const { createStageRenderer } = await evaluate(
+  `${rendering}createStageRenderer.ts`,
+  ["createStageRenderer"],
+);
 const { retainRenderImage, releaseRenderImage } = await evaluate(
   `${rendering}RenderImage.ts`,
   ["retainRenderImage", "releaseRenderImage"],
@@ -76,6 +92,8 @@ const renderer = () => {
     loading: new Map(),
     disposed: false,
     prepareId: 0,
+    projections: [],
+    spriteCache: { clear() {}, get: (_, sprite) => sprite },
     resizeObserver: { disconnect() {} },
     scene: { reset() {} },
     context: {
@@ -97,6 +115,273 @@ async function check(name, run) {
 }
 
 try {
+  await check(
+    "settled backdrop is cached at display resolution, never across a pan, shake or resize",
+    () => {
+      let rasterized = 0,
+        copied = 0;
+      const art = bitmap(1600, 900);
+      const context = {
+        canvas: { width: 1280, height: 720 },
+        save() {},
+        restore() {},
+        resetTransform() {},
+        setTransform() {},
+        translate() {},
+        scale() {},
+        clearRect() {},
+        fillRect() {},
+        createLinearGradient: () => ({ addColorStop() {} }),
+        drawImage(image) {
+          if (image === art) rasterized++;
+          else copied++;
+        },
+      };
+      const buffer = { getContext: () => ({ ...context, canvas: buffer }) };
+      const create = document.createElement;
+      document.createElement = () => buffer;
+      try {
+        const stage = createStageRenderer(
+          context,
+          {
+            stages: [{ ...assets.stages[0], id: "plain" }],
+            backgrounds: ["test"],
+          },
+          () => art,
+          true,
+        );
+        const view = { x: 480, y: 230, zoom: 0.6 };
+        for (let i = 0; i < 10; i++) stage.background(0, i, view);
+        assert.equal(rasterized, 2);
+        assert.equal(copied, 9);
+        assert.equal(buffer.width, 1280);
+        context.canvas.width = 1600;
+        stage.background(0, 11, view);
+        assert.equal(buffer.width, 1600);
+        assert.equal(rasterized, 3);
+        stage.background(0, 12, { ...view, x: 481 });
+        stage.background(0, 13, { ...view, x: 481 }, true);
+        assert.equal(rasterized, 5);
+        assert.equal(copied, 10);
+        stage.reset();
+        assert.equal(buffer.width, 0);
+      } finally {
+        document.createElement = create;
+      }
+    },
+  );
+
+  await check(
+    "paused frames redraw on resume, resize and video transitions",
+    () => {
+      const instance = renderer();
+      const match = new Match({ mode: "duel" });
+      match.start();
+      match.setPaused(true);
+      let draws = 0;
+      instance.scene.draw = () => {
+        draws++;
+      };
+      instance.canvas = { width: 960, height: 540 };
+      instance.context = { setTransform() {}, clearRect() {} };
+      instance.syncRenderQuality = instance.recordRenderCost = () => {};
+      instance.targetRenderScale = () => 1;
+      instance.resetCorrection();
+      for (let i = 0; i < 120; i++) instance.draw(match, 8);
+      assert.equal(draws, 1);
+      instance.draw(match, 8, true);
+      assert.equal(draws, 2);
+      instance.canvas.width = 100;
+      instance.draw(match, 8, true);
+      assert.equal(draws, 3);
+      match.setPaused(false);
+      instance.draw(match, 8, true);
+      assert.equal(draws, 4);
+      instance.dispose();
+    },
+  );
+
+  await check(
+    "high refresh movement samples committed steps without changing combat",
+    () => {
+      for (const hz of [60, 120, 144]) {
+        const match = new Match({ mode: "duel" });
+        match.start();
+        match.advance(match.phaseMs);
+        const f = match.fighters[0];
+        const projection = new FighterProjection(f);
+        projection.update(match, f.hp);
+        let prior = f.x;
+        for (let i = 0; i < hz / 2; i++) {
+          match.advance(1000 / hz, { left: true });
+          const before = structuredClone(f);
+          projection.update(match, f.hp);
+          if (i > 2)
+            assert.ok(
+              Math.abs(projection.fighter.x - prior - f.vx / hz) < 1e-6,
+              `constant velocity at ${hz}Hz`,
+            );
+          prior = projection.fighter.x;
+          assert.deepEqual(f, before);
+        }
+        for (const [field, value] of [
+          ["freeze", 10],
+          ["superIntro", {}],
+          ["paused", true],
+        ]) {
+          const previous = match[field];
+          match[field] = value;
+          projection.update(match, f.hp);
+          assert.equal(projection.fighter.x, f.x, field);
+          match[field] = previous;
+        }
+        projection.update(match, 42, { x: 37, y: 16 });
+        assert.equal(projection.fighter.x, 37);
+        assert.equal(projection.fighter.y, 16);
+        assert.equal(projection.fighter.hp, 42);
+        assert.notEqual(f.hp, 42);
+        f.attack = "uppercut";
+        f.attackMs = MOVES.uppercut.start;
+        projection.update(match, f.hp);
+        assert.equal(projection.fighter.x, f.x, "a strike never lags motion");
+        assert.equal(projection.fighter.attackMs, f.attackMs);
+      }
+    },
+  );
+
+  await check(
+    "ground interpolation follows painted slopes and stops at walls",
+    () => {
+      for (const stage of assets.stages) {
+        const match = new Match({ mode: "duel", terrain: stage.terrain });
+        match.phase = "fighting";
+        const f = match.fighters[0];
+        const projection = new FighterProjection(f);
+        projection.update(match, f.hp);
+        for (let i = 0; i < 380; i++) {
+          match.advance(1000 / 120, { left: true });
+          projection.update(match, f.hp);
+          const shown = projection.fighter;
+          assert.equal(shown.y, match.floorHeight(shown.x), stage.id);
+        }
+        assert.equal(projection.fighter.x, f.x, stage.id + " wall");
+      }
+    },
+  );
+
+  await check(
+    "contact cel and KO impact read the live fighter through the projection",
+    async () => {
+      const instance = renderer();
+      instance.animate = createAnimator();
+      await instance.prepare({ characters: [0, 1], settings: { arena: 0 } });
+      const match = new Match({ mode: "duel", characters: [0, 1] });
+      match.phase = "fighting";
+      const live = match.fighters[0];
+      const projection = new FighterProjection(live);
+      const visual = Object.create(match);
+      visual.fighters = [projection.fighter, match.fighters[1]];
+      const drawn = () => {
+        projection.update(match, live.hp);
+        return instance.sprite(visual, 0).frame;
+      };
+      const contact = assets.strikeAtlases[0].base.frames[3];
+      live.attack = "uppercut";
+      live.attackMs = MOVES.uppercut.start - 10;
+      assert.notEqual(drawn(), contact);
+      live.attackMs = MOVES.uppercut.start;
+      assert.equal(drawn(), contact);
+      live.attackMs = MOVES.uppercut.end;
+      assert.equal(drawn(), contact);
+      live.attackMs += 10;
+      assert.notEqual(drawn(), contact);
+      live.attackMs = MOVES.uppercut.start;
+      match.fighters[1].hp = 0;
+      match.endRound();
+      live.attack = null;
+      assert.equal(drawn(), contact, "KO keeps the recorded impact cel");
+      instance.dispose();
+    },
+  );
+
+  await check(
+    "large rosters pin only active and next sheets, including rollback",
+    async () => {
+      const instance = renderer();
+      const teams = [
+        [0, 1, 2],
+        [3, 4, 5],
+      ];
+      await instance.prepare({
+        characters: [0, 3],
+        teams,
+        settings: { arena: 0 },
+      });
+      const active = assets.anonActions.atlas;
+      const reserve = assets.tomoriActions.atlas;
+      const current = instance.imageFor(active);
+      assert.equal(current.closed, 0);
+      assert(instance.imageFor(reserve) instanceof FakeImage);
+      instance.teamArt.update([{ character: 1 }, { character: 3 }]);
+      await flush();
+      assert.equal(current.closed, 1);
+      assert(instance.imageFor(active) instanceof FakeImage);
+      const next = instance.imageFor(reserve);
+      assert.equal(next.closed, 0);
+      instance.teamArt.update([{ character: 0 }, { character: 3 }]);
+      await flush();
+      assert.equal(next.closed, 1);
+      assert.equal(instance.imageFor(active).closed, 0);
+      const gate = deferred();
+      globalThis.createImageBitmap = () => gate.promise;
+      instance.teamArt.update([{ character: 1 }, { character: 3 }]);
+      const late = bitmap();
+      instance.dispose();
+      gate.resolve(late);
+      await flush();
+      assert.equal(late.closed, 1);
+      assert.equal(current.closed, 1);
+      assert.equal(instance.images.size, 0);
+      globalThis.createImageBitmap = async () => bitmap();
+      const resumed = renderer();
+      await resumed.prepare({
+        characters: [1, 3],
+        teams,
+        settings: { arena: 0 },
+      });
+      assert(resumed.imageFor(active) instanceof FakeImage);
+      assert.equal(resumed.imageFor(reserve).closed, 0);
+      resumed.dispose();
+    },
+  );
+
+  await check(
+    "touch teams keep the entrance readable and pin attacks on swap",
+    async () => {
+      const instance = renderer();
+      instance.compact = true;
+      await instance.prepare({
+        characters: [0, 3],
+        teams: [
+          [0, 1],
+          [3, 4],
+        ],
+        settings: { arena: 0 },
+      });
+      const entrance = assets.soyoActions.atlas;
+      const special = assets.soyoTensora.atlas;
+      const active = instance.imageFor(assets.anonNormals.atlas);
+      assert.equal(active.closed, 0);
+      assert.equal(instance.imageFor(entrance).closed, 0);
+      assert(instance.imageFor(special) instanceof FakeImage);
+      instance.teamArt.update([{ character: 1 }, { character: 3 }]);
+      await flush();
+      assert.equal(active.closed, 1);
+      assert.equal(instance.imageFor(special).closed, 0);
+      instance.dispose();
+    },
+  );
+
   await check(
     "decoded bitmap is retained and cached; concurrent loads share it",
     async () => {
@@ -259,6 +544,14 @@ try {
         warms,
         warmed,
         "old preparation cannot draw over a new match",
+      );
+      const current = instance.images.get(assets.backgrounds[1]);
+      instance.cancelPrepare();
+      assert.equal(current.closed, 1);
+      assert.equal(
+        instance.images.size,
+        0,
+        "leaving battle releases retained art",
       );
       instance.dispose();
     },

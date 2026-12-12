@@ -18,8 +18,7 @@ function createAnimator() {
       match.roundEnd &&
       ROUND_END_TIMING.total - match.phaseMs < ROUND_END_TIMING.impact;
     const f: Fighter = impact
-      ? {
-          ...live,
+      ? Object.assign(Object.create(live), {
           ...match.roundEnd!.fighters[side],
           penguin: match.roundEnd!.fighters[side].penguin
             ? (live.penguin ?? { ms: 1 })
@@ -27,7 +26,7 @@ function createAnimator() {
           stageForm: match.roundEnd!.fighters[side].stageForm
             ? (live.stageForm ?? { ms: 1 })
             : null,
-        }
+        })
       : live;
     if (f.character >= ROSTER.length) return null;
     const entrance = entranceFor(match, side);

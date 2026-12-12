@@ -20,6 +20,8 @@ import { finishArtFor } from "../../functions/finishArtFor";
 
 import { createBattleScene } from "./createBattleScene";
 import { PreScaledSpriteCache } from "./PreScaledSpriteCache";
+import { TeamArt } from "./TeamArt";
+import { FighterProjection } from "./FighterProjection";
 import { maximumRenderScale, RENDER_SCALES } from "./renderResolution";
 import {
   releaseRenderImage,
@@ -61,10 +63,12 @@ function qualityIndexFor(maximum: number) {
 export class CanvasRenderer {
   private readonly images = new Map<string, RenderImage>();
   private readonly loading = new Map<string, Promise<RenderImage>>();
+  private teamArt?: TeamArt;
   private disposed = false;
   private prepareId = 0;
   private cancelHints?: () => void;
   private readonly animate = createAnimator();
+  private readonly compact = matchMedia("(pointer: coarse)").matches;
   private readonly reducedMotion = matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
@@ -73,9 +77,15 @@ export class CanvasRenderer {
     { x: 0, y: 0 },
   ];
   private correctionMs = 0;
-  private visualFighters: Fighter[] = [];
-  private sourceFighter: Fighter | null = null;
+  private readonly projections: FighterProjection[] = [];
+  private visual?: Match;
+  private pausedFrame?: {
+    tick: number;
+    video: boolean;
+    authority: Match | null;
+  };
   resetCorrection() {
+    this.pausedFrame = undefined;
     this.offsets = [
       { x: 0, y: 0 },
       { x: 0, y: 0 },
@@ -107,12 +117,14 @@ export class CanvasRenderer {
     return { x, y: Math.max(floor, f.y + offset.y) };
   }
   correct(match: Match, before: { x: number; y: number }[], snap: boolean) {
+    this.pausedFrame = undefined;
     let distance = 0;
     this.offsets = match.fighters.map((f, i) => {
       const x = (before[i]?.x ?? f.x) - f.x,
         y = (before[i]?.y ?? f.y) - f.y;
-      distance = Math.max(distance, Math.hypot(x, y));
-      return snap || Math.hypot(x, y) > 80 ? { x: 0, y: 0 } : { x, y };
+      const delta = Math.hypot(x, y);
+      distance = Math.max(distance, delta);
+      return snap || delta > 80 ? { x: 0, y: 0 } : { x, y };
     });
     this.correctionMs = 80;
     return distance;
@@ -155,7 +167,7 @@ export class CanvasRenderer {
     this.scene = createBattleScene(
       context,
       assets,
-      (url) => this.images.get(url),
+      (url) => this.imageFor(url),
       (match, side, direction, viewZoom) =>
         this.sprite(match, side, direction, viewZoom),
     );
@@ -227,10 +239,15 @@ export class CanvasRenderer {
     }
   }
 
-  private load(url: string): Promise<RenderImage> {
+  private imageFor(url: string) {
+    return this.teamArt?.get(url) ?? this.images.get(url);
+  }
+
+  private load(url: string, pin = true): Promise<RenderImage> {
     if (this.disposed)
       return Promise.reject(new Error("Renderer has been disposed."));
     if (this.images.has(url)) return Promise.resolve(this.images.get(url)!);
+    const id = this.prepareId;
     if (!this.loading.has(url))
       this.loading.set(
         url,
@@ -238,15 +255,22 @@ export class CanvasRenderer {
           const image = new Image();
           image.decoding = "async";
           image.fetchPriority = "high";
-          image.onload = () =>
+          image.onload = () => {
+            if (!pin) {
+              if (!this.disposed && id === this.prepareId) {
+                this.images.set(url, image);
+                this.loading.delete(url);
+              }
+              resolve(image);
+              return;
+            }
             image.decode().then(
               async () => {
                 // Keep an immutable decoded surface. The browser may evict an
                 // HTML image's decoded WebP and block drawImage to decode again.
                 const drawable = await retainRenderImage(image);
-                if (this.disposed) {
+                if (this.disposed || id !== this.prepareId) {
                   releaseRenderImage(drawable);
-                  this.loading.delete(url);
                   resolve(image);
                   return;
                 }
@@ -255,12 +279,13 @@ export class CanvasRenderer {
                 resolve(drawable);
               },
               (error: unknown) => {
-                this.loading.delete(url);
+                if (id === this.prepareId) this.loading.delete(url);
                 reject(error);
               },
             );
+          };
           image.onerror = () => {
-            this.loading.delete(url);
+            if (id === this.prepareId) this.loading.delete(url);
             reject(new Error("角色素材加载失败，请重试。"));
           };
           image.src = url;
@@ -291,15 +316,29 @@ export class CanvasRenderer {
     }
   }
 
-  cancelPrepare() {
+  private stopLoading() {
     this.prepareId++;
+    this.loading.clear();
+    this.teamArt?.dispose();
+    this.teamArt = undefined;
     this.cancelHints?.();
     this.cancelHints = undefined;
+  }
+
+  cancelPrepare() {
+    this.stopLoading();
+    this.scene.reset(0);
+    this.spriteCache.clear();
+    this.projections.length = 0;
+    this.pausedFrame = this.visual = undefined;
+    for (const image of this.images.values()) releaseRenderImage(image);
+    this.images.clear();
   }
 
   /** Allow four compressed downloads to get ahead of the two bitmap decoders. */
   private async prepareImages(
     urls: Set<string>,
+    pinned: Set<string>,
     id: number,
     onProgress?: (n: number) => void,
   ) {
@@ -328,7 +367,7 @@ export class CanvasRenderer {
           document.head.append(hint);
           hints.set(ahead, hint);
         }
-        await this.load(url);
+        await this.load(url, pinned.has(url));
         if (closed) return;
         hints.get(url)?.remove();
         hints.delete(url);
@@ -345,15 +384,42 @@ export class CanvasRenderer {
 
   async prepare(config: MatchConfig, onProgress?: (fraction: number) => void) {
     if (this.disposed) return;
-    this.cancelPrepare();
+    this.stopLoading();
     const prepareId = this.prepareId;
     this.scene.reset(config.settings.arena);
-    this.visualFighters = [];
+    this.visual = undefined;
+    this.projections.length = 0;
     this.resetCorrection();
     const ids = [...new Set(config.teams?.flat() ?? config.characters)];
     const atlases = ids.flatMap((id) => bandAtlases(this.assets, id));
-    const urls = new Set([
+    const teamArt =
+      config.teams &&
+      config.teams.some((team) => team.length > (this.compact ? 1 : 2))
+        ? new TeamArt(
+            this.assets,
+            config.teams,
+            config.characters,
+            this.images,
+            this.compact,
+          )
+        : undefined;
+    this.teamArt = teamArt;
+    const sheets = atlases.map((a) => a.atlas);
+    const pinned = new Set([
       this.assets.backgrounds[config.settings.arena],
+      ...ids.map(
+        (id) =>
+          bandPortrait(this.assets, id)?.portrait ??
+          this.assets.characters[id].portrait,
+      ),
+      this.assets.ranaParfait.src,
+      ...(teamArt ? [] : sheets),
+    ]);
+    // React owns finish overlays. Download their originals ahead of time, but
+    // do not pin a second copy in a canvas bitmap that is never drawn.
+    const urls = new Set([
+      ...pinned,
+      ...sheets,
       ...ids.flatMap((character) => [
         finishArtFor(this.assets, { character }),
         finishArtFor(this.assets, { character, stageForm: true }),
@@ -361,20 +427,31 @@ export class CanvasRenderer {
         finishArtFor(this.assets, { character, stageForm: true }, true),
         finishArtFor(this.assets, { character, penguin: true }, true),
       ]),
-      ...ids.flatMap((id) => {
-        const portrait = bandPortrait(this.assets, id)?.portrait;
-        return [portrait ?? this.assets.characters[id].portrait];
-      }),
-      this.assets.ranaParfait.src,
-      ...atlases.map((a) => a.atlas),
     ]);
-    await this.prepareImages(urls, prepareId, onProgress);
+    // A new team may reuse sheets previously pinned by a duel, or vice versa.
+    for (const [url, image] of this.images) {
+      const isBitmap = "close" in image;
+      if (urls.has(url) && pinned.has(url) === isBitmap) continue;
+      if (!teamArt && !urls.has(url)) continue;
+      releaseRenderImage(image);
+      this.images.delete(url);
+    }
+    await this.prepareImages(
+      urls,
+      pinned,
+      prepareId,
+      teamArt ? (fraction) => onProgress?.(fraction * 0.8) : onProgress,
+    );
+    if (this.disposed || prepareId !== this.prepareId) return;
+    if (teamArt)
+      await teamArt.warm((fraction) => onProgress?.(0.8 + fraction * 0.2));
     if (this.disposed || prepareId !== this.prepareId) return;
     // Decode and rasterize before the ready countdown starts.
     for (const art of atlases) {
+      if (teamArt && !teamArt.get(art.atlas)) continue;
       const frame = art.frames[0];
       this.context.drawImage(
-        this.images.get(art.atlas)!,
+        this.imageFor(art.atlas)!,
         frame.x,
         frame.y,
         frame.w,
@@ -401,14 +478,13 @@ export class CanvasRenderer {
       ending &&
       ROUND_END_TIMING.total - match.phaseMs < ROUND_END_TIMING.impact;
     const f: Fighter = ending
-      ? {
-          ...live,
+      ? Object.assign(Object.create(live), {
           stageForm: ending.stageForm ? (live.stageForm ?? { ms: 1 }) : null,
           penguin: ending.penguin ? (live.penguin ?? { ms: 1 }) : null,
           ...(impact
             ? { attack: ending.attack, attackMs: ending.attackMs }
             : {}),
-        }
+        })
       : live;
     const animation = blinkDirection
       ? f.penguin
@@ -524,7 +600,7 @@ export class CanvasRenderer {
         height = frame.height ?? 235;
       }
     }
-    const image = this.images.get(art.atlas);
+    const image = this.imageFor(art.atlas);
     if (!image) return null;
     const sprite = {
       image,
@@ -536,6 +612,7 @@ export class CanvasRenderer {
   }
 
   consume(match: Match, events: CombatEvent[]) {
+    if (events.length) this.pausedFrame = undefined;
     this.scene.consume(match, events);
   }
 
@@ -545,10 +622,7 @@ export class CanvasRenderer {
     videoBackground = false,
     authority: Match | null = null,
   ) {
-    if (this.sourceFighter !== match.fighters[0]) {
-      this.sourceFighter = match.fighters[0];
-      this.visualFighters = [];
-    }
+    this.teamArt?.update(match.fighters);
     this.syncRenderQuality();
     const ratio = this.targetRenderScale();
     if (ratio !== this.renderScale) {
@@ -560,7 +634,19 @@ export class CanvasRenderer {
     if (this.canvas.width !== width || this.canvas.height !== height) {
       this.canvas.width = width;
       this.canvas.height = height;
+    } else if (
+      match.paused &&
+      this.pausedFrame?.tick === match.simulationTick &&
+      this.pausedFrame.video === videoBackground &&
+      this.pausedFrame.authority === authority &&
+      this.visual &&
+      Object.getPrototypeOf(this.visual) === match
+    ) {
+      return;
     }
+    this.pausedFrame = match.paused
+      ? { tick: match.simulationTick, video: videoBackground, authority }
+      : undefined;
     this.context.setTransform(
       this.canvas.width / 960,
       0,
@@ -584,23 +670,33 @@ export class CanvasRenderer {
       this.correctionMs = next;
     }
     // Only the render projection moves: authoritative and predicted hitboxes remain untouched.
-    const visual = Object.create(match) as Match;
-    if (authority)
-      Object.assign(visual, {
-        phase: authority.phase,
-        phaseMs:
-          authority.phase === match.phase ? match.phaseMs : authority.phaseMs,
-        reason: authority.reason,
-        roundEnd: authority.roundEnd,
-        winner: authority.winner,
-        entrySides: authority.entrySides,
-      });
-    visual.fighters = match.fighters.map((f, i) => {
-      const target = (this.visualFighters[i] ??= { ...f });
-      return Object.assign(target, f, this.visiblePosition(match, f, i), {
-        hp: authority?.fighters[i].hp ?? f.hp,
-      });
-    });
+    if (!this.visual || Object.getPrototypeOf(this.visual) !== match) {
+      this.visual = Object.create(match) as Match;
+      this.visual.fighters = [];
+    }
+    const visual = this.visual;
+    const confirmed = authority ?? match;
+    visual.phase = confirmed.phase;
+    visual.phaseMs =
+      confirmed.phase === match.phase ? match.phaseMs : confirmed.phaseMs;
+    visual.reason = confirmed.reason;
+    visual.roundEnd = confirmed.roundEnd;
+    visual.winner = confirmed.winner;
+    visual.entrySides = confirmed.entrySides;
+    visual.fighters.length = match.fighters.length;
+    for (let i = 0; i < match.fighters.length; i++) {
+      const f = match.fighters[i];
+      if (this.projections[i]?.source !== f)
+        this.projections[i] = new FighterProjection(f);
+      const projection = this.projections[i];
+      const offset = this.offsets[i];
+      const corrected =
+        offset && (offset.x || offset.y)
+          ? this.visiblePosition(match, f, i)
+          : undefined;
+      projection.update(visual, confirmed.fighters[i].hp, corrected);
+      visual.fighters[i] = projection.fighter;
+    }
     this.scene.draw(visual, dt, videoBackground);
     this.recordRenderCost(performance.now() - renderStarted, dt);
   }
@@ -609,7 +705,5 @@ export class CanvasRenderer {
     this.disposed = true;
     this.cancelPrepare();
     this.resizeObserver.disconnect();
-    for (const image of this.images.values()) releaseRenderImage(image);
-    this.images.clear();
   }
 }

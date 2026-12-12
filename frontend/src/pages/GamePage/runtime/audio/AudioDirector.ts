@@ -8,7 +8,7 @@ import { ultimateFinishFor } from "../../functions/ultimateFinishFor";
 import type { RoundEnd } from "../../../../game/objects/RoundEnd";
 import type { SuperCast } from "../../../../game/objects/SuperCast";
 
-const MAX_AUDIO_BYTES = 64 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 40 * 1024 * 1024;
 const MAX_AUDIO_LOADS = 4;
 type AudioTask = {
   name: string;
@@ -99,36 +99,27 @@ export class AudioDirector {
   /** Warm only media reachable by the selected fighters after critical images. */
   async prepare(match: Match) {
     if (!this.enabled || this.disposed) return;
-    const characters = new Set<number>([
-      ...match.options.characters,
-      ...match.teams.flat(),
-      ...match.fighters.map((fighter) => fighter.character),
-    ]);
+    // Voice IDs are already indexed by character, including form variants.
+    // Never enumerate every move for every selectable identity or queue a
+    // bench full of recordings ahead of an active fighter's first attack.
+    const characters = new Set(
+      match.fighters.map((fighter) => fighter.character),
+    );
     const names = new Set<string>();
     for (const character of characters) {
-      for (const media of Object.values(
-        this.assets.ultimateFinishes?.[character] ?? {},
-      ))
-        if (media.voice) names.add(media.voice);
-      const identities = [
-        { character },
-        { character, stageForm: { ms: 1 } },
-        { character, penguin: { ms: 1 } },
-      ];
-      for (const identity of identities)
-        for (const [attack, move] of Object.entries(MOVES)) {
-          if (
-            move.ownerCharacter !== undefined &&
-            move.ownerCharacter !== character
-          )
-            continue;
-          const media = presentationFor(this.assets, identity, attack);
-          if (media?.voice) names.add(media.voice);
-          if (character === 2 && this.assets.penguinVoices[attack])
-            names.add(attack);
-          if (character === 1 && this.assets.soyoVoices[attack])
-            names.add(attack);
-        }
+      const bank = this.assets.memeSkills[character];
+      for (const media of [
+        ...Object.values(bank?.slots ?? {}),
+        ...Object.values(bank?.variants ?? {}),
+        ...Object.values(this.assets.ultimateFinishes?.[character] ?? {}),
+      ]) {
+        if (media?.voice) names.add(media.voice);
+      }
+      if (character === 1)
+        for (const name of Object.keys(this.assets.soyoVoices)) names.add(name);
+      if (character === 2)
+        for (const name of Object.keys(this.assets.penguinVoices))
+          names.add(name);
     }
     if (characters.has(1)) names.add("tensoraOhYeah");
     if (characters.has(7)) names.add("uikaImprisoned");
@@ -332,6 +323,9 @@ export class AudioDirector {
   }
   /** The actual audio clock drives the muted background, including queued speech. */
   updateFinish(roundEnd: RoundEnd, dt: number, paused: boolean) {
+    // A lite peer acknowledges the same authority tick without queuing KO media.
+    if (this.assets.edition === "lite")
+      return { complete: true, videoMs: null };
     if (paused && this.finish?.tick !== roundEnd.tick)
       return { complete: false, videoMs: null };
     this.beginFinish(roundEnd);
@@ -417,7 +411,11 @@ export class AudioDirector {
         this.summons?.stop();
         this.music?.stop();
       }
-      if (event.type === "ultimateFinish" && event.finisher) {
+      if (
+        event.type === "ultimateFinish" &&
+        event.finisher &&
+        this.assets.edition !== "lite"
+      ) {
         if (match.roundEnd) this.beginFinish(match.roundEnd);
         this.tone("ultimateFinish", 3);
       }

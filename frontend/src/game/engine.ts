@@ -146,9 +146,10 @@ class Match {
     );
   }
   enemySides(side: number) {
-    return this.fighters
-      .map((_, target) => target)
-      .filter((target) => target !== side && this.active(target));
+    const targets: number[] = [];
+    for (let target = 0; target < this.fighters.length; target++)
+      if (target !== side && this.active(target)) targets.push(target);
+    return targets;
   }
   targetSide(side: number) {
     // Two-player movement asks for a target several times per fixed step.
@@ -163,7 +164,9 @@ class Match {
     for (let target = 0; target < this.fighters.length; target++) {
       if (target === side || !this.active(target)) continue;
       const other = this.fighters[target];
-      const next = Math.hypot(other.x - source.x, other.y - source.y);
+      const dx = other.x - source.x,
+        dy = other.y - source.y;
+      const next = dx * dx + dy * dy;
       if (next < distance) {
         nearest = target;
         distance = next;
@@ -354,9 +357,9 @@ class Match {
   hit(
     side: number,
     attack: string,
-    x: number,
-    y: number,
-    impact: Partial<Move> = {},
+    x: number | undefined,
+    y: number | undefined,
+    impact: hits.HitImpact = {},
     targetSide = this.targetSide(side),
   ) {
     return hits.hit(this, side, attack, x, y, impact, targetSide);

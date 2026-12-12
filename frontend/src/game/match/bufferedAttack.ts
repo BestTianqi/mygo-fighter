@@ -14,16 +14,19 @@ export function startBufferedAttack(
   plantedGuard: boolean,
   direction: number,
 ): void {
-  const f = match.fighters[side],
-    other = match.fighters[match.targetSide(side)];
-  if (f.buffer && !moveEnabled(match.options.rules, MOVES[f.buffer])) {
+  const f = match.fighters[side];
+  if (!f.buffer) return;
+  // A late J can buffer the next opener, but never start an internal follow-up
+  // after its predecessor has finished and the cancel window has closed.
+  if (!f.attack && MOVES[f.buffer].chain)
+    f.buffer = bandFor(f.character).normalFor(f, "light");
+  if (!moveEnabled(match.options.rules, MOVES[f.buffer])) {
     f.buffer = null;
     f.bufferMs = 0;
     return;
   }
-  const cancel = f.buffer && match.canCancel(f, f.buffer);
+  const cancel = match.canCancel(f, f.buffer);
   if (
-    f.buffer &&
     !f.dashMs &&
     ((!f.attack && !f.cooldown && (!plantedGuard || f.buffer === "throw")) ||
       cancel)
@@ -82,6 +85,7 @@ export function startBufferedAttack(
       f.hit = false;
       f.beatGranted = false;
       f.hitMarks = [];
+      f.meleeHits = undefined;
       f.minionHitMarks = [];
       f.runeMarks = [];
       f.binding = null;
@@ -89,7 +93,9 @@ export function startBufferedAttack(
         ground &&
         (move.stance === "crouch" ||
           !!move.crawl ||
-          (!!input.crouch && name !== "dragonPunch" && name !== "uppercut"));
+          (move.category === "normal"
+            ? (f.bufferCrouch ?? !!input.crouch)
+            : !!input.crouch && name !== "dragonPunch" && name !== "uppercut"));
       f.crouch = f.attackCrouch;
       f.backThrow =
         name === "throw" && (f.bufferBackThrow ?? direction === -f.facing);
@@ -105,6 +111,7 @@ export function startBufferedAttack(
         // The field stays at the release position while its caster rises.
         f.attackTarget = { x: f.x, y: f.y };
       } else if (move.delayedArea || move.targetArea) {
+        const other = match.fighters[match.targetSide(side)];
         const targetX = move.targetLock
           ? f.x + (f.facing * move.reach!) / 2
           : clamp(

@@ -50,6 +50,7 @@ export interface BattleSceneState {
   battleArena: number;
   visualTime: number;
   cameraFighter: Fighter | null;
+  visibleSides: number[];
   fx: Effect[];
   flash: number;
   inkMs: number;

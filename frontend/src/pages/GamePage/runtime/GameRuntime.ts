@@ -29,7 +29,11 @@ import {
 } from "../functions/superStageTransition";
 import { CanvasRenderer } from "./rendering/CanvasRenderer";
 import { backgroundVideoEnabled } from "./display/backgroundVideoEnabled";
-import { prepareSuperVideos } from "./display/prepareSuperVideos";
+import {
+  prepareSuperVideos,
+  releaseSuperVideos,
+  rotateSuperVideos,
+} from "./display/prepareSuperVideos";
 
 /** Coordinates effects at the page boundary. Combat and React rendering stay independent. */
 export class GameRuntime {
@@ -49,6 +53,7 @@ export class GameRuntime {
   private authoritativeMatch: Match | null = null;
   private readonly presentationEvents = new PresentationEvents();
   private request = 0;
+  private battleConfig: MatchConfig | null = null;
   private loadingVideos: AbortController | null = null;
   private disposed = false;
   private dialogWasPaused = false;
@@ -60,6 +65,7 @@ export class GameRuntime {
   constructor(
     private readonly assets: Assets,
     private readonly canvas: HTMLCanvasElement,
+    restoreRoom = true,
   ) {
     this.renderer = new CanvasRenderer(assets, canvas);
     this.audio = new AudioDirector(assets);
@@ -103,6 +109,8 @@ export class GameRuntime {
         this.request++;
         this.loadingVideos?.abort();
         this.renderer.cancelPrepare();
+        releaseSuperVideos(this.view.preparedSuperVideos);
+        this.battleConfig = null;
         this.match = null;
         this.audio.stop();
         this.input.clear();
@@ -117,7 +125,7 @@ export class GameRuntime {
         });
       },
     });
-    if (this.lan.restore()) this.publish({ lobbyOpen: true });
+    if (restoreRoom && this.lan.restore()) this.publish({ lobbyOpen: true });
     this.frameId = requestAnimationFrame(this.frame);
   }
   subscribe = (listener: () => void) => {
@@ -178,7 +186,14 @@ export class GameRuntime {
     for (let side = 0; side < casts.length; side++) {
       const cast = casts[side];
       if (!cast) {
-        this.superVideos.delete(side);
+        if (
+          this.superVideos.delete(side) &&
+          cutins[side]?.backdrop &&
+          this.match.phase === "fighting"
+        ) {
+          cutins = cutins.map((media, i) => (i === side ? null : media));
+          changed = true;
+        }
         continue;
       }
       const key = `${round}:${cast.id}:${cast.character}:${cast.form}:${cast.attack}`;
@@ -195,7 +210,7 @@ export class GameRuntime {
       );
       cutins = cutins.map((entry, i) =>
         i === side
-          ? media?.video && backgroundVideoEnabled()
+          ? (media?.video || media?.backdrop) && backgroundVideoEnabled()
             ? media
             : null
           : entry,
@@ -209,7 +224,7 @@ export class GameRuntime {
       );
       changed = true;
     }
-    this.audio.syncSupers(casts, round, owner);
+    this.audio.syncSupers(casts, round, owner ?? longSuperVideoOwner(casts));
     if (changed)
       this.publish({
         superCasts: casts.map((entry) => (entry ? { ...entry } : null)),
@@ -217,6 +232,7 @@ export class GameRuntime {
       });
   }
   begin(mode: Mode, format: Format = "1v1") {
+    if (this.view.screen === "battle" && !this.lan.connected) this.back();
     this.publish({
       screen: "selection",
       config: {
@@ -247,16 +263,29 @@ export class GameRuntime {
     // Invalidate an unfinished preload before leaving its screen.
     this.request++;
     this.loadingVideos?.abort();
-    this.renderer.cancelPrepare();
     if (!this.lan.connected) {
       this.back();
       return;
     }
+    this.renderer.cancelPrepare();
+    releaseSuperVideos(this.view.preparedSuperVideos);
+    this.battleConfig = null;
     // leave() clears the local session before its HTTP cleanup completes.
     void this.lan.leave();
-    this.publish({ screen: "menu", lobbyOpen: false, dialog: null, error: "" });
+    this.publish({
+      screen: "menu",
+      phase: "idle",
+      roundEnd: null,
+      superCasts: [],
+      preparedSuperVideos: new Map(),
+      cutins: [null, null],
+      lobbyOpen: false,
+      dialog: null,
+      error: "",
+    });
   }
   back() {
+    this.loadingVideos?.abort();
     this.pendingState.clear();
     this.input.clear();
     this.audio.stop();
@@ -265,9 +294,18 @@ export class GameRuntime {
       void this.runCommand(new LobbyRoomMessage(this.lan.token).send());
       return;
     }
-    this.publish({ screen: "menu", dialog: null, cutins: [null, null] });
+    this.renderer.cancelPrepare();
+    releaseSuperVideos(this.view.preparedSuperVideos);
+    this.publish({
+      screen: "menu",
+      roundEnd: null,
+      superCasts: [],
+      preparedSuperVideos: new Map(),
+      dialog: null,
+      cutins: [null, null],
+    });
   }
-  async start(config: MatchConfig, network = false) {
+  async start(config: MatchConfig, network = false, resume?: Match) {
     config = {
       ...config,
       mode: !network && config.format === "3ffa" ? "cpu" : config.mode,
@@ -282,10 +320,16 @@ export class GameRuntime {
     this.loadingVideos?.abort();
     const loading = new AbortController();
     this.loadingVideos = loading;
+    releaseSuperVideos(this.view.preparedSuperVideos);
+    const activeConfig = resume
+      ? { ...config, characters: resume.fighters.map((f) => f.character) }
+      : config;
+    let unclaimed: ReadonlyMap<string, HTMLVideoElement> | undefined;
     this.pendingState.clear();
     this.diagnostics.reset();
     this.publish({
       screen: "loadingBattle",
+      roundEnd: null,
       loadingProgress: 0,
       preparedSuperVideos: new Map(),
       superCasts: [],
@@ -315,15 +359,24 @@ export class GameRuntime {
           });
       };
       const [, preparedSuperVideos] = await Promise.all([
-        this.renderer.prepare(config, (fraction) => {
+        this.renderer.prepare(activeConfig, (fraction) => {
           artProgress = fraction;
           progress();
         }),
-        prepareSuperVideos(this.assets, config, loading.signal, (fraction) => {
-          videoProgress = fraction;
-          progress();
+        prepareSuperVideos(
+          this.assets,
+          activeConfig,
+          loading.signal,
+          (fraction) => {
+            videoProgress = fraction;
+            progress();
+          },
+        ).then((videos) => {
+          unclaimed = videos;
+          return videos;
         }),
         // Give the local face-off time to read when both fighters are cached.
+        !resume &&
         !network &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? new Promise<void>((resolve) => window.setTimeout(resolve, 800))
@@ -331,15 +384,19 @@ export class GameRuntime {
       ]);
       // Selection or lobby changes can supersede an in-flight image preload.
       if (this.disposed || request !== this.request) return;
-      this.match = new Match({
-        ...config,
-        difficulty: config.settings.difficulty,
-        dummy: config.settings.dummy,
-        terrain: config.settings.terrain
-          ? this.assets.stages[config.settings.arena].terrain
-          : null,
-      });
-      this.match.start();
+      this.match =
+        resume ??
+        new Match({
+          ...config,
+          difficulty: config.settings.difficulty,
+          dummy: config.settings.dummy,
+          terrain: config.settings.terrain
+            ? this.assets.stages[config.settings.arena].terrain
+            : null,
+        });
+      if (resume) this.match.setPaused(false);
+      else this.match.start();
+      this.battleConfig = config;
       // Critical artwork is ready; warm only selected-character audio during READY.
       void this.audio.prepare(this.match);
       this.lastTime = performance.now();
@@ -356,6 +413,7 @@ export class GameRuntime {
         lobbyOpen: network,
         sound: config.settings.sound,
       });
+      unclaimed = undefined;
       this.publishMatch();
       this.canvas.focus({ preventScroll: true });
     } catch (error) {
@@ -367,6 +425,7 @@ export class GameRuntime {
       if (network) throw error;
     } finally {
       loading.abort();
+      if (unclaimed) releaseSuperVideos(unclaimed);
       if (this.loadingVideos === loading) this.loadingVideos = null;
     }
   }
@@ -376,9 +435,8 @@ export class GameRuntime {
     if (this.view.config) await this.start(this.view.config);
   }
   resume() {
-    this.publish({ screen: "battle" });
-    void this.pause(false);
-    this.canvas.focus();
+    if (this.match && this.battleConfig && !this.lan.connected)
+      void this.start(this.battleConfig, false, this.match);
   }
   async pause(paused = !this.match?.paused) {
     this.input.clear();
@@ -499,6 +557,7 @@ export class GameRuntime {
     if (!this.match) return;
     this.renderer.consume(this.match, events);
     this.audio.consume(this.match, events);
+    let rosterChanged = false;
     for (const event of events) {
       if (event.type === "attack" && event.attack) {
         this.publish({ lastMove: MOVES[event.attack]?.name ?? "" });
@@ -510,7 +569,7 @@ export class GameRuntime {
           );
         if (
           !MOVES[event.attack]?.cinematic &&
-          media?.video &&
+          (media?.video || media?.backdrop) &&
           media.slot === "p" &&
           backgroundVideoEnabled()
         )
@@ -536,6 +595,7 @@ export class GameRuntime {
       if (["roundAdvance", "teamAdvance"].includes(event.type)) {
         this.input.clear();
         this.publish({ cutins: this.match.fighters.map(() => null) });
+        rosterChanged = true;
       }
       if (
         ["fighterKO", "fighterRespawn", "fighterEliminated"].includes(
@@ -543,10 +603,29 @@ export class GameRuntime {
         )
       ) {
         this.clearCutin(event.side ?? 0);
+        if (event.type === "fighterRespawn") rosterChanged = true;
         if (!this.lan.connected || event.side === this.lan.side)
           this.input.clear();
         this.publishMatch();
       }
+    }
+    if (rosterChanged) {
+      const match = this.authoritativeMatch ?? this.match;
+      void this.audio.prepare(match);
+      if (!this.battleConfig || this.assets.edition === "lite") return;
+      this.loadingVideos?.abort();
+      const loading = new AbortController();
+      this.loadingVideos = loading;
+      void rotateSuperVideos(
+        this.assets,
+        {
+          ...this.battleConfig,
+          characters: match.fighters.map((f) => f.character),
+        },
+        this.view.preparedSuperVideos,
+        loading.signal,
+        (preparedSuperVideos) => this.publish({ preparedSuperVideos }),
+      );
     }
   }
   private frame = (now: number) => {
@@ -612,12 +691,17 @@ export class GameRuntime {
         this.input.consumed();
         this.diagnostics.simulated(now);
       }
-      if (this.lan.active)
+      if (this.lan.active && this.diagnostics.enabled)
         this.diagnostics.motion(
           now,
           this.renderer.positions(this.match)[this.lan.side],
         );
-      if (now - this.lastPublish >= 1000 / 30) {
+      if (
+        now - this.lastPublish >= 1000 / 30 &&
+        (!this.match.paused ||
+          this.view.paused !== this.match.paused ||
+          this.lan.connected)
+      ) {
         this.lastPublish = now;
         this.publishMatch();
       }
@@ -642,6 +726,7 @@ export class GameRuntime {
     this.pendingState.clear();
     this.request++;
     this.loadingVideos?.abort();
+    releaseSuperVideos(this.view.preparedSuperVideos);
     cancelAnimationFrame(this.frameId);
     this.lan.dispose();
     this.input.dispose();

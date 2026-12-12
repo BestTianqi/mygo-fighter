@@ -15,7 +15,11 @@ export function useGame(
   const [runtime, setRuntime] = useState<GameRuntime | null>(null);
   useEffect(() => {
     if (!canvas.current) return;
-    const game = new GameRuntime(assets, canvas.current);
+    const game = new GameRuntime(
+      assets,
+      canvas.current,
+      import.meta.env.MODE !== "toy",
+    );
     setRuntime(game);
     return () => game.dispose();
   }, [assets, canvas]);

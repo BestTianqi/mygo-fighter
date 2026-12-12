@@ -79,6 +79,45 @@ assert.equal(
   "background-tab history stays bounded at two seconds",
 );
 assert.equal(background.packet.events[0].id, 9800);
+// Optional fields absent in an authoritative packet must not survive a
+// prediction rollback. Preserve object identity for the camera and animation.
+const { Prediction } = await evaluate(
+  "frontend/src/pages/GamePage/runtime/network/Prediction.ts",
+  ["Prediction"],
+);
+const { Match } = await evaluate("frontend/src/game/engine.ts", ["Match"]);
+const { create } = await evaluate("frontend/src/game/serverSimulation.ts", [
+  "create",
+]);
+const options = {
+  mode: "duel",
+  format: "3ffa",
+  teams: [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+  ],
+  characters: [0, 3, 6],
+};
+const authority = create(JSON.stringify(options));
+const local = new Match(options);
+local.start();
+const old = local.fighters[0];
+Object.assign(old, {
+  meleeHits: { 2: 1 },
+  targetCombos: { 1: { count: 3, expiresAtTick: 99 } },
+  bufferCrouch: true,
+  bufferBackThrow: true,
+  crawlFacing: -1,
+  defeatedBy: { side: 1 },
+});
+const authoritative = JSON.parse(authority.packet());
+new Prediction().receive(local, authoritative, 0, 0, 0);
+assert.equal(old, local.fighters[0]);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(local.fighters)),
+  authoritative.state.fighters,
+);
 console.log(
   "Verified latest-state replay, reliable events, epoch/lifecycle reset and bounded background history.",
 );

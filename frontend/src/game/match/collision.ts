@@ -1,5 +1,5 @@
 import strikeBoxes from "../data/strikeBoxes.json";
-import { strikeForm, strikeIndex } from "../data/strikePose";
+import { activeFrame, strikeForm, strikeIndex } from "../data/strikePose";
 import type { Fighter } from "../objects/Fighter";
 import type { Minion } from "../objects/Minion";
 import type { Move } from "../objects/Move";
@@ -121,45 +121,41 @@ export function sweptContact(
   return enter < leave ? enter : Infinity;
 }
 
-export function meleeContact(
+type MeleeShape = Box | { x: number; y: number; radius: number };
+
+/** Compute one world-space shape per active strike, shared by every target. */
+export function meleeShape(
   source: Fighter,
-  target: CombatBody,
   move: Move,
   reach: number,
   vertical: number,
-) {
-  const body = hurtbox(target);
+): MeleeShape {
   // A separate effect (such as a transform burst) keeps its own geometry even if the caster is attacking.
   const cel =
     move === MOVES[source.attack ?? ""] ? drawnStrike(source, move) : undefined;
   if (cel) {
     const [near, far, bottom, top] = cel;
-    return overlaps(body, forwardBox(source, near, far, bottom, top));
+    return forwardBox(source, near, far, bottom, top);
   }
   if (move.sakiko === "ascension" && source.attackTarget)
-    return ringTouches(
-      body,
-      source.attackTarget.x,
-      source.attackTarget.y + 100,
-      move.areaRadius!,
-    );
+    return {
+      x: source.attackTarget.x,
+      y: source.attackTarget.y + 100,
+      radius: move.areaRadius!,
+    };
   if (move.targetArea && source.attackTarget) {
     const origin = source.attackTarget;
-    if (move.targetLock)
-      return overlaps(body, forwardBox(source, 0, reach, 0, vertical));
-    return overlaps(body, {
+    if (move.targetLock) return forwardBox(source, 0, reach, 0, vertical);
+    return {
       left: origin.x - move.areaRadius!,
       right: origin.x + move.areaRadius!,
       bottom: origin.y,
       top: origin.y + vertical,
-    });
+    };
   }
-  if (move.omni) return ringTouches(body, source.x, source.y + 100, reach);
+  if (move.omni) return { x: source.x, y: source.y + 100, radius: reach };
   if (move.nonoka === "headbutt")
-    return overlaps(
-      body,
-      forwardBox(source, 12, Math.min(100, reach), 87, 180),
-    );
+    return forwardBox(source, 12, Math.min(100, reach), 87, 180);
   if (move.category === "normal" || move.category === "throw") {
     const low =
       source.crouch || move.stance === "crouch" || move.level === "low";
@@ -171,10 +167,38 @@ export function meleeContact(
           ? 105
           : 138;
     const half = move.category === "throw" ? 45 : move.strength === 3 ? 42 : 28;
-    return overlaps(
-      body,
-      forwardBox(source, 12, reach, center - half, center + half),
-    );
+    return forwardBox(source, 12, reach, center - half, center + half);
   }
-  return overlaps(body, forwardBox(source, 0, reach, 0, vertical));
+  return forwardBox(source, 0, reach, 0, vertical);
+}
+
+/** Capture the contact before hit reactions displace or change the target's pose. */
+export function meleeImpact(shape: MeleeShape, target: CombatBody) {
+  const body = hurtbox(target);
+  if ("radius" in shape) {
+    if (!ringTouches(body, shape.x, shape.y, shape.radius)) return null;
+    return {
+      x: Math.max(body.left, Math.min(shape.x, body.right)),
+      y: Math.max(body.bottom, Math.min(shape.y, body.top)),
+    };
+  }
+  if (!overlaps(body, shape)) return null;
+  return {
+    x:
+      (Math.max(shape.left, body.left) + Math.min(shape.right, body.right)) / 2,
+    y:
+      (Math.max(shape.bottom, body.bottom) + Math.min(shape.top, body.top)) / 2,
+  };
+}
+
+export function meleeContact(
+  source: Fighter,
+  target: CombatBody,
+  move: Move,
+  reach: number,
+  vertical: number,
+) {
+  if (move === MOVES[source.attack ?? ""] && !activeFrame(source, move))
+    return false;
+  return !!meleeImpact(meleeShape(source, move, reach, vertical), target);
 }

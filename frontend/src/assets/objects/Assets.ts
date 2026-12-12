@@ -39,10 +39,13 @@ export interface Presentation {
   duration?: number;
   video?: string;
   videoRef?: string;
+  motionArt?: boolean;
+  backdrop?: string;
   slot?: string | null;
   videoRate?: number;
 }
 export interface Assets {
+  edition?: "full" | "lite";
   characters: CharacterArt[];
   backgrounds: string[];
   stages: Stage[];
@@ -80,7 +83,7 @@ export interface Assets {
   soyoVoices: Record<string, string>;
   summonVoices: Record<string, string>;
   transformMusic: Record<string, string>;
-  soyoSuperVideo: string;
+  soyoSuperVideo?: string;
   soyoFinishArt: string;
   uikaFinishArt: string;
   finishArts?: Record<string, string>;

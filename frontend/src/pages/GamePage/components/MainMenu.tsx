@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { GameRuntime } from "../runtime/GameRuntime";
 import type { GameView } from "../objects/GameView";
 import { publicGameURL } from "../functions/publicGameURL";
-import { onlineLink } from "../functions/onlineLinks";
+import { launchOptions, onlineLink } from "../functions/onlineLinks";
 import mygoPoster from "../../../../../assets/ui/fight-posters/mygo.webp";
 import mujicaPoster from "../../../../../assets/ui/fight-posters/mujica.webp";
 import mewPoster from "../../../../../assets/ui/fight-posters/mewtype.webp";
@@ -31,7 +31,9 @@ export function MainMenu({
   runtime,
   view,
   onResume,
+  edition,
 }: {
+  edition?: "full" | "lite";
   runtime: GameRuntime | null;
   view: GameView;
   onResume: () => void;
@@ -64,15 +66,17 @@ export function MainMenu({
       en: "TRAINING",
       run: () => runtime?.begin("practice"),
     },
-    {
+  ];
+  if (import.meta.env.MODE !== "toy")
+    modes.push({
       label: "联机对战",
       en: "ONLINE",
       run: () =>
-        import.meta.env.MODE === "pages"
+        import.meta.env.MODE === "pages" ||
+        launchOptions.get("standalone") === "1"
           ? location.assign(onlineLink(publicGameURL))
           : runtime?.openLobby(),
-    },
-  ];
+    });
   return (
     <section className="fight-hub" aria-label="主菜单" data-band={band}>
       <div className="fight-poster" key={poster.name}>
@@ -80,7 +84,7 @@ export function MainMenu({
       </div>
       <header className="hub-head">
         <span>
-          MODE SELECT <b>模式选择</b>
+          MODE SELECT <b>{edition === "lite" ? "无奥义版" : "奥义版"}</b>
         </span>
         <nav aria-label="游戏帮助">
           <button
@@ -89,12 +93,14 @@ export function MainMenu({
           >
             操作说明
           </button>
-          <button
-            disabled={!runtime}
-            onClick={() => runtime?.showDialog("onlineGuide")}
-          >
-            联机教程
-          </button>
+          {import.meta.env.MODE !== "toy" && (
+            <button
+              disabled={!runtime}
+              onClick={() => runtime?.showDialog("onlineGuide")}
+            >
+              联机教程
+            </button>
+          )}
         </nav>
       </header>
       <div className="hub-play">

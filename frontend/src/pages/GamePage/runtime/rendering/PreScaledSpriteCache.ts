@@ -5,7 +5,7 @@ const MAX_PIXELS = 8 * 1024 * 1024;
 const SCALE_STEP = 1 / 16;
 
 type CacheEntry = {
-  image: CanvasImageSource;
+  image: HTMLCanvasElement;
   source: SpriteSource;
   pixels: number;
 };
@@ -17,6 +17,12 @@ type CacheEntry = {
 export class PreScaledSpriteCache {
   private readonly entries = new Map<string, CacheEntry>();
   private pixels = 0;
+
+  clear() {
+    for (const entry of this.entries.values()) entry.image.width = 0;
+    this.entries.clear();
+    this.pixels = 0;
+  }
 
   get(atlas: string, sprite: Sprite, renderScale: number): Sprite {
     const frame = sprite.frame;
@@ -37,9 +43,7 @@ export class PreScaledSpriteCache {
     const pixels = width * height;
     if (pixels > MAX_PIXELS) return sprite;
 
-    const key = [atlas, frame.x, frame.y, frame.w, frame.h, rasterScale].join(
-      ":",
-    );
+    const key = `${atlas}:${frame.x}:${frame.y}:${frame.w}:${frame.h}:${rasterScale}`;
     const cached = this.entries.get(key);
     if (cached) {
       this.entries.delete(key);

@@ -14,12 +14,14 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 /** A newer long cast takes precedence. On the same tick, prefer the longer intro. */
 export function longSuperVideoOwner(
   casts: GameView["superCasts"],
-  cutins: GameView["cutins"],
+  cutins?: GameView["cutins"],
 ) {
   let owner = null;
   let lead = 0;
   for (const cast of casts) {
-    if (!cast || !cutins[cast.side]?.video) continue;
+    if (!cast) continue;
+    const media = cutins?.[cast.side];
+    if (cutins && !media?.video && !media?.backdrop) continue;
     const timing = MOVES[cast.attack]?.cinematic;
     if (!timing || !hasSuperCutin(timing)) continue;
     const leadIn = timing.leadInMs;
@@ -41,7 +43,7 @@ export function superStageTransition(
   cutins: GameView["cutins"],
   phase: GameView["phase"],
 ) {
-  const hasVideo = cutins.some((media) => !!media?.video);
+  const hasVideo = cutins.some((media) => !!(media?.video || media?.backdrop));
   const background = { showVideo: hasVideo, stageOpacity: 1, blackOpacity: 0 };
   if (!hasVideo || phase !== "fighting") return background;
 

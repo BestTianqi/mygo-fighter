@@ -84,8 +84,20 @@ export class Prediction {
     const fighters = match.fighters;
     Object.assign(match, state);
     match.fighters = state.fighters.map((f, i) =>
-      // Optional lethal metadata is absent on live fighters; clear the previous bout.
-      Object.assign(fighters[i] ?? {}, { defeatedBy: undefined }, f),
+      // Preserve identity for camera correction, but never carry optional contact,
+      // combo or input state across a rollback, round change or reserve swap.
+      Object.assign(
+        fighters[i] ?? {},
+        {
+          defeatedBy: undefined,
+          targetCombos: undefined,
+          meleeHits: undefined,
+          bufferCrouch: undefined,
+          bufferBackThrow: undefined,
+          crawlFacing: undefined,
+        },
+        f,
+      ),
     );
     // Relay snapshots can restore a reserve fighter after local prediction advanced a round.
     // Keep the kernel's current-character configuration consistent with restored fighters.

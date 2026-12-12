@@ -1,0 +1,667 @@
+{
+  "version": 1,
+  "crf": 25.5,
+  "entries": [
+    {
+      "source": "/media/077cd15c1e49705e8491.mp4",
+      "mode": "film",
+      "output": "/media/9bbf4099aac6b63e7f62.mp4",
+      "sha256": "9bbf4099aac6b63e7f6240102fb4464391e35700371ac2b66fdbddbfbbdd26c2",
+      "bytes": 135839,
+      "masterSha256": "f0ea8fb7601e22977eff7f9910e0649595423e15a2d421e5f3d1c124160887a4",
+      "durationMs": 2125,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 10 (BD 1080p) [222772D1].mp4",
+          "startMs": 866448.917,
+          "endMs": 868576.042,
+          "targetStartMs": 0,
+          "targetEndMs": 2125,
+          "sourceFrame": 20774,
+          "frameCount": 51,
+          "frameMAE": 0.56679,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/0d0eb78d5f4149bdffa2.mp4",
+      "mode": "film",
+      "output": "/media/cb91ddb22b3306750e17.mp4",
+      "sha256": "cb91ddb22b3306750e1744475e278d7174a7fb5a8bd2de2605423ba3b5b31cee",
+      "bytes": 297074,
+      "masterSha256": "3b8d9e4e2c662486c6e7b444c7904cbbc1cf07e133790ca21e766a96ad4eb425",
+      "durationMs": 2350,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 01 (1080p) [3A6F4B2C].mkv",
+          "startMs": 1287035.75,
+          "endMs": 1289371.417,
+          "targetStartMs": 0,
+          "targetEndMs": 2350,
+          "sourceFrame": 30858,
+          "frameCount": 56,
+          "frameMAE": 0.09747,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/16240218817676e4e18c.mp4",
+      "mode": "film",
+      "output": "/media/8894fc28fb5928251f1e.mp4",
+      "sha256": "8894fc28fb5928251f1ef6a3bd9f8c441c6fa6566517d770cdf396d37a789b3f",
+      "bytes": 348181,
+      "masterSha256": "68729763ee461612ceebfa85eb5e470a24774ef669bf30f84419b79a5e6d549a",
+      "durationMs": 5000,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 10 (BD 1080p) [222772D1].mp4",
+          "startMs": 992658.333,
+          "endMs": 997663.333,
+          "targetStartMs": 0,
+          "targetEndMs": 5000,
+          "sourceFrame": 23800,
+          "frameCount": 120,
+          "frameMAE": 0.54589,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/19240b90a35326578ccc.mp4",
+      "mode": "film",
+      "output": "/media/6a3ac35cb9b34529fe49.mp4",
+      "sha256": "6a3ac35cb9b34529fe497194a673b07b44c60c9eaa662fc23944e197493fe01f",
+      "bytes": 289072,
+      "masterSha256": "a9bc6858d93dc86671f1f83b2b97c97051f141f7a7be060d6d8f4c3819f5a67b",
+      "durationMs": 2780,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 04 (1080p) [FCD1B2F8].mkv",
+          "startMs": 1401483.417,
+          "endMs": 1404277.875,
+          "targetStartMs": 0,
+          "targetEndMs": 2780,
+          "sourceFrame": 33602,
+          "frameCount": 67,
+          "frameMAE": 0.09992,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/278683366bad86c913e1.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/2b0fa261b47d35446e7d.mp4",
+      "mode": "film",
+      "output": "/media/101ef1c2bc08f6594967.mp4",
+      "sha256": "101ef1c2bc08f6594967470c817dbbdce290fe3081fc360fcf4609fc7901a13b",
+      "bytes": 1505606,
+      "masterSha256": "6f724c12a412b456a9e7bd23b7527716c15cdf1c748f23ac8fab61807b58fd1b",
+      "durationMs": 8460,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 07 (BD 1080p) [60E34844].mp4",
+          "startMs": 932181.25,
+          "endMs": 940648.042,
+          "targetStartMs": 0,
+          "targetEndMs": 8460,
+          "sourceFrame": 22350,
+          "frameCount": 203,
+          "frameMAE": 0.51536,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/2ed3ff2452b9a3e7cc26.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/44f1d807c456334de53a.mp4",
+      "mode": "film",
+      "output": "/media/81868af6720a0bd16b36.mp4",
+      "sha256": "81868af6720a0bd16b36439ef5a6bf00450795a38c44c8e40b2f76e3c1cf5735",
+      "bytes": 811519,
+      "masterSha256": "ebdd1a1a7e9846b0e9d107a4aa995ec1366d4b9fe80578982c3b949639e5ae77",
+      "durationMs": 6200,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 01 (1080p) [3A6F4B2C].mkv",
+          "startMs": 1268725.792,
+          "endMs": 1274940.333,
+          "targetStartMs": 0,
+          "targetEndMs": 6200,
+          "sourceFrame": 30419,
+          "frameCount": 149,
+          "frameMAE": 0.09178,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/4d6312dda0dc0e9ad3cf.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/569fbd155caf9350f84a.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/5bbaba9a550783893f31.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/5fd9f00beffaf38cfb58.mp4",
+      "mode": "film",
+      "output": "/media/1ab2520315099945c183.mp4",
+      "sha256": "1ab2520315099945c18380121fc1d9aff48680ce8f8e7b7218ecef04e491e011",
+      "bytes": 140281,
+      "masterSha256": "f7d462364a7050d08d371eaaa18578b22fa63ff11793e5b95586113ba5bbce33",
+      "durationMs": 2400,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 04 (BD 1080p) [50A9742A].mp4",
+          "startMs": 780571.458,
+          "endMs": 782531.75,
+          "targetStartMs": 0.0,
+          "targetEndMs": 1944.828,
+          "sourceFrame": 18715,
+          "frameCount": 47,
+          "audioCorrelation": 0.99836,
+          "estimatedAudioStartMs": 780552.896,
+          "score": 0.98652,
+          "frameMAE": 0.60889,
+          "sourceFps": "24000/1001"
+        },
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 04 (BD 1080p) [50A9742A].mp4",
+          "startMs": 780237.792,
+          "endMs": 780696.583,
+          "targetStartMs": 1944.828,
+          "targetEndMs": 2400.0,
+          "sourceFrame": 18707,
+          "frameCount": 11,
+          "audioCorrelation": 0.97917,
+          "estimatedAudioStartMs": 780233.479,
+          "score": 0.9639,
+          "frameMAE": 0.57371,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/68ec997a80f1a7d3ec14.mp4",
+      "mode": "film",
+      "output": "/media/1ca36df3aebc58c9132a.mp4",
+      "sha256": "1ca36df3aebc58c9132aad57989d6aa9af583574c1593fb538089063b61a3b14",
+      "bytes": 97952,
+      "masterSha256": "487b4c69115b0e7d828a646a2a7a5ef481a3f4a22e8a60245ab5bed57fff47d5",
+      "durationMs": 900,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 01 (BD 1080p) [4569D745].mp4",
+          "startMs": 1297129.167,
+          "endMs": 1298046.75,
+          "targetStartMs": 0,
+          "targetEndMs": 900,
+          "sourceFrame": 31100,
+          "frameCount": 22,
+          "frameMAE": 0.53898,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/6918f02b7fbd8fd10581.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/6c7dddf8caf9777e60e9.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/6e5bbd6e9c06dd80bfc6.mp4",
+      "mode": "film",
+      "output": "/media/951a81d9dc5f8013b98f.mp4",
+      "sha256": "951a81d9dc5f8013b98fc6bf56684765cb7a47f82ac98a2d7ccb5a59370ae1b4",
+      "bytes": 621487,
+      "masterSha256": "967978953a795022ef8f0626743c455ac0246e533ed5a2ea83161d00eceb36d3",
+      "durationMs": 7400,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 11 (1080p) [A4BC1756].mkv",
+          "startMs": 832706.875,
+          "endMs": 836126.958,
+          "targetStartMs": 0.0,
+          "targetEndMs": 3428.249,
+          "sourceFrame": 19965,
+          "frameCount": 82,
+          "audioCorrelation": 0.96079,
+          "estimatedAudioStartMs": 832701.312,
+          "score": 0.98188,
+          "frameMAE": 0.08799,
+          "sourceFps": "24000/1001"
+        },
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 11 (1080p) [A4BC1756].mkv",
+          "startMs": 837127.958,
+          "endMs": 841090.25,
+          "targetStartMs": 3428.249,
+          "targetEndMs": 7400.0,
+          "sourceFrame": 20071,
+          "frameCount": 95,
+          "audioCorrelation": 0.95521,
+          "estimatedAudioStartMs": 837129.833,
+          "score": 0.99288,
+          "frameMAE": 0.08781,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/72f667aaa2655cb80244.mp4",
+      "mode": "film",
+      "output": "/media/ba78c701a46a0539cb0a.mp4",
+      "sha256": "ba78c701a46a0539cb0a2bf66c545a6850adb6a446d0e7c8a855ce0d89e695bf",
+      "bytes": 56391,
+      "masterSha256": "2554de0e4f0676c00f86c2168c7f660ea026ab1f4ebc10b611becd7bfbdc5050",
+      "durationMs": 1625,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+          "startMs": 749874.125,
+          "endMs": 751500.75,
+          "targetStartMs": 0,
+          "targetEndMs": 1625,
+          "sourceFrame": 17979,
+          "frameCount": 39,
+          "frameMAE": 0.09037,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/74881c2943f433fc6907.mp4",
+      "mode": "film",
+      "output": "/media/ce6a5f689b128ae2c39e.mp4",
+      "sha256": "ce6a5f689b128ae2c39e625722c225f40fc9b2c21f82afd147e67625b0c407e4",
+      "bytes": 391337,
+      "masterSha256": "238728888014d04ecc9f736dd426ce1817b05e52fe386ee6333cf51593cbd499",
+      "durationMs": 2600,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 08 (BD 1080p) [A17111EA].mp4",
+          "startMs": 2544.208,
+          "endMs": 5130.125,
+          "targetStartMs": 0,
+          "targetEndMs": 2600,
+          "sourceFrame": 61,
+          "frameCount": 62,
+          "frameMAE": 0.47088,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/767823d7398a35a2ae73.mp4",
+      "mode": "film",
+      "output": "/media/be7559fbf3a45fa4f649.mp4",
+      "sha256": "be7559fbf3a45fa4f649d8f68f62059a3365de0c9cbf13db74baf9219d5e157e",
+      "bytes": 793323,
+      "masterSha256": "a73fa7ace2744ab9742c004d67afe2b9fe0f64586cac23cf2c4a9949e143b571",
+      "durationMs": 6000,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 12 (1080p) [ABCC0641].mkv",
+          "startMs": 1262803.208,
+          "endMs": 1268809.208,
+          "targetStartMs": 0,
+          "targetEndMs": 6000,
+          "sourceFrame": 30277,
+          "frameCount": 144,
+          "frameMAE": 0.10579,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/7dc3afcd77814b7661a3.mp4",
+      "mode": "film",
+      "output": "/media/5dba470b48f5561c453b.mp4",
+      "sha256": "5dba470b48f5561c453bd4613c111338b670cb0fbd123b9639ac4e0db2130852",
+      "bytes": 153207,
+      "masterSha256": "0e7cbd9f685d04d9868c28d192a027e6532c1b3d4e4ee6ace0de84943e41a1d7",
+      "durationMs": 2901,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 05 (1080p) [B3CC287A].mkv",
+          "startMs": 942775.167,
+          "endMs": 945694.75,
+          "targetStartMs": 0,
+          "targetEndMs": 2901,
+          "sourceFrame": 22604,
+          "frameCount": 70,
+          "frameMAE": 0.0784,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/8cebb200e5b3aeeb8af9.mp4",
+      "mode": "film",
+      "output": "/media/19ff4ec00b8783af0efe.mp4",
+      "sha256": "19ff4ec00b8783af0efe0ee057497420cecda4e420c7d74ffb72c8a1d3807de9",
+      "bytes": 225979,
+      "masterSha256": "5683c9e032d81777638152cf46196a74e83b9582a81646750e3f42feaa3a8867",
+      "durationMs": 3625,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 10 (BD 1080p) [222772D1].mp4",
+          "startMs": 978060.417,
+          "endMs": 981689.042,
+          "targetStartMs": 0,
+          "targetEndMs": 3625,
+          "sourceFrame": 23450,
+          "frameCount": 87,
+          "frameMAE": 0.61299,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/901f58707a01462275b5.mp4",
+      "mode": "film",
+      "output": "/media/828799e204b8b6aa9382.mp4",
+      "sha256": "828799e204b8b6aa9382976b7cf4fd2261b8370fd20985b55ae24afc251bf62c",
+      "bytes": 210201,
+      "masterSha256": "7ac0b17a80c1f5e33afc21237dc0ada2ab25f8b5d9b9dfb810afd1f77b5590a6",
+      "durationMs": 3450,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 04 (BD 1080p) [50A9742A].mp4",
+          "startMs": 760926.833,
+          "endMs": 763262.5,
+          "targetStartMs": 0.0,
+          "targetEndMs": 2356.098,
+          "sourceFrame": 18244,
+          "frameCount": 56,
+          "score": 0.99513,
+          "frameMAE": 0.53029,
+          "sourceFps": "24000/1001"
+        },
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 04 (BD 1080p) [50A9742A].mp4",
+          "startMs": 766557.458,
+          "endMs": 767641.875,
+          "targetStartMs": 2356.098,
+          "targetEndMs": 3450.0,
+          "sourceFrame": 18379,
+          "frameCount": 26,
+          "score": 0.95395,
+          "frameMAE": 0.57739,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/9c4b82565c6a0834d097.mp4",
+      "mode": "film",
+      "output": "/media/4f61fc9c12fa36de1513.mp4",
+      "sha256": "4f61fc9c12fa36de151311fa5eba1ae674a208287cdfd87f2e10c555c23cf2a0",
+      "bytes": 113462,
+      "masterSha256": "9f5f5b559bfe78ab95dcd85023f16b9441aa8a5f74f0029d53a3a2b1f6846d73",
+      "durationMs": 3800,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 11 (BD 1080p) [04A1C470].mp4",
+          "startMs": 1196445.25,
+          "endMs": 1200240.708,
+          "targetStartMs": 0,
+          "targetEndMs": 3800,
+          "sourceFrame": 28686,
+          "frameCount": 91,
+          "frameMAE": 0.61552,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/9ec74380f0f9dacec57b.mp4",
+      "mode": "film",
+      "output": "/media/f14f0c35e497c57dcd20.mp4",
+      "sha256": "f14f0c35e497c57dcd20b81eb9661a01b501100bcff1df5a2eca6e85542f7043",
+      "bytes": 447659,
+      "masterSha256": "804ab3e2e7f154965112ba9fb732d6b90e13ce65cc2b92d5fee90de433be8204",
+      "durationMs": 8100,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 01 (BD 1080p) [4569D745].mp4",
+          "startMs": 149649.5,
+          "endMs": 157740.917,
+          "targetStartMs": 0,
+          "targetEndMs": 8100,
+          "sourceFrame": 3588,
+          "frameCount": 194,
+          "frameMAE": 0.5335,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/a44f541e6c14dbf98444.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/d92773e7d298b85ea052.mp4",
+      "mode": "film",
+      "output": "/media/28aa3b34706345af1eff.mp4",
+      "sha256": "28aa3b34706345af1eff45150c3157e0c628145457e78a2573130fa74baa998c",
+      "bytes": 103597,
+      "masterSha256": "7ccd532d8c26ba558b4120432710d5bc1d2c91653b2d474dbc6eb9b36cbd54fa",
+      "durationMs": 3750,
+      "segments": [
+        {
+          "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 08 (BD 1080p) [A17111EA].mp4",
+          "startMs": 1282114.167,
+          "endMs": 1285867.917,
+          "targetStartMs": 0,
+          "targetEndMs": 3750,
+          "sourceFrame": 30740,
+          "frameCount": 90,
+          "frameMAE": 0.57079,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/db82516c63c509f94341.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/dcf88d689cb42c91d334.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/e0983e6d012259865af1.mp4",
+      "mode": "film",
+      "output": "/media/c2533777d0d5c732a6fe.mp4",
+      "sha256": "c2533777d0d5c732a6fe96bed6a3140cfd2fa33f5dce29733b6dbbd5f8390b06",
+      "bytes": 200380,
+      "masterSha256": "01d1dab7cee0c76a85e1c01a4939b31bf59345b85d552841f80477060a096eea",
+      "durationMs": 3600,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 04 (1080p) [FCD1B2F8].mkv",
+          "startMs": 190982.458,
+          "endMs": 194569.375,
+          "targetStartMs": 0,
+          "targetEndMs": 3600,
+          "sourceFrame": 4579,
+          "frameCount": 86,
+          "frameMAE": 0.10136,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/e7ee6ca62f9bfe2104ab.mp4",
+      "mode": "film",
+      "output": "/media/35dbef6f791ebcc62707.mp4",
+      "sha256": "35dbef6f791ebcc62707aa527f556568698a33497d020aa562098e9efa0cf038",
+      "bytes": 341485,
+      "masterSha256": "6ab5c7f9b918638a785283a6216638b6c7fad006b7c94b55054b65f830987295",
+      "durationMs": 5830,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+          "startMs": 1284491.542,
+          "endMs": 1287828.208,
+          "targetStartMs": 0.0,
+          "targetEndMs": 3331.429,
+          "sourceFrame": 30797,
+          "frameCount": 80,
+          "audioCorrelation": 0.95883,
+          "estimatedAudioStartMs": 1284401.479,
+          "score": 0.97602,
+          "frameMAE": 0.06523,
+          "sourceFps": "24000/1001"
+        },
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 09 (1080p) [B38E9747].mkv",
+          "startMs": 774315.208,
+          "endMs": 776817.708,
+          "targetStartMs": 3331.429,
+          "targetEndMs": 5830.0,
+          "sourceFrame": 18565,
+          "frameCount": 60,
+          "audioCorrelation": 0.94133,
+          "estimatedAudioStartMs": 774324.708,
+          "score": 0.9228,
+          "frameMAE": 0.08874,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/e9c7e630ddd99923d5ca.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/ed3896010d7cdf4658a1.mp4",
+      "mode": "film",
+      "output": "/media/c4e683a7e6da7f9fdb77.mp4",
+      "sha256": "c4e683a7e6da7f9fdb77760deb08eb636ad5ed1cf046a5e7676879269432ff80",
+      "bytes": 182387,
+      "masterSha256": "3e5c7f2a3b648932d7166f1998cf9c5e228195335e3bf7dfc6e5a96ff851f8f9",
+      "durationMs": 3875,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+          "startMs": 738487.75,
+          "endMs": 740990.25,
+          "targetStartMs": 0.0,
+          "targetEndMs": 2500.0,
+          "sourceFrame": 17706,
+          "frameCount": 60,
+          "audioCorrelation": 0.96737,
+          "estimatedAudioStartMs": 738482.938,
+          "score": 0.99941,
+          "frameMAE": 0.08406,
+          "sourceFps": "24000/1001"
+        },
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+          "startMs": 743492.75,
+          "endMs": 744869.125,
+          "targetStartMs": 2500.0,
+          "targetEndMs": 3875.0,
+          "sourceFrame": 17826,
+          "frameCount": 33,
+          "audioCorrelation": 0.9917,
+          "estimatedAudioStartMs": 743497.562,
+          "score": 0.99805,
+          "frameMAE": 0.06971,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/f3d535b99762fe9ba77b.mp4",
+      "mode": "film",
+      "output": "/media/ac100d119c35db2d396e.mp4",
+      "sha256": "ac100d119c35db2d396e472d0e03732e2d681b7018c5ca0be8478a39387c332e",
+      "bytes": 166307,
+      "masterSha256": "13851d4c0c8039e432937ceb7696473fda796abbccde129c91f4d9ec1a86a6f4",
+      "durationMs": 3430,
+      "segments": [
+        {
+          "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 11 (1080p) [A4BC1756].mkv",
+          "startMs": 810184.375,
+          "endMs": 813604.458,
+          "targetStartMs": 0,
+          "targetEndMs": 3430,
+          "sourceFrame": 19425,
+          "frameCount": 82,
+          "frameMAE": 0.08024,
+          "sourceFps": "24000/1001"
+        }
+      ],
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "source": "/media/fac4bdc8288d3fc6156f.mp4",
+      "mode": "art"
+    },
+    {
+      "source": "/media/ff5834191411b0a96346.mp4",
+      "mode": "art"
+    }
+  ]
+}

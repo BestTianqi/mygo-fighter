@@ -18,6 +18,10 @@ export function UltimateBackgroundVideo({
   const ref = useRef<HTMLVideoElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const enabled = backgroundVideoEnabled();
+  const videoClass =
+    media.videoRef === "soyoSuperVideo" || media.voice === "soyoSuper"
+      ? "h-full min-w-0 w-full object-cover brightness-[1.65]"
+      : "h-full min-w-0 w-full object-cover";
   const latest = useRef({ timeMs, paused, onEnd });
   latest.current = { timeMs, paused, onEnd };
   const synchronize = () => {
@@ -40,7 +44,7 @@ export function UltimateBackgroundVideo({
     const video = prepared ?? ref.current;
     if (!enabled || !video) return;
     if (prepared && host) {
-      video.className = "h-full min-w-0 w-full object-cover";
+      video.className = videoClass;
       host.append(video);
       video.addEventListener("canplay", synchronize);
       const end = () => latest.current.onEnd();
@@ -55,7 +59,7 @@ export function UltimateBackgroundVideo({
       };
     }
     return () => video.pause();
-  }, [enabled, prepared]);
+  }, [enabled, prepared, videoClass]);
   useEffect(() => {
     if (enabled) synchronize();
   }, [enabled, paused, timeMs, media, prepared]);
@@ -71,7 +75,7 @@ export function UltimateBackgroundVideo({
       onCanPlay={synchronize}
       onEnded={onEnd}
       onError={onEnd}
-      className="h-full min-w-0 w-full object-cover"
+      className={videoClass}
     />
   );
 }

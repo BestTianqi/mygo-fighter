@@ -38,9 +38,12 @@ export function drawBlinkTrails(scene: BattleSceneContext, dt: number) {
 }
 
 export function drawFx(scene: BattleSceneContext, dt: number) {
+  let live = 0;
   for (const effect of scene.state.fx) {
+    if (effect.type !== "blink" && !scene.match.paused) effect.life -= dt;
+    if (effect.life <= 0) continue;
+    scene.state.fx[live++] = effect;
     if (effect.type === "blink") continue;
-    if (!scene.match.paused) effect.life -= dt;
     const progress = 1 - effect.life / effect.max;
     scene.ctx.save();
     scene.ctx.globalAlpha = Math.max(0, 1 - progress);
@@ -239,14 +242,16 @@ export function drawFx(scene: BattleSceneContext, dt: number) {
       scene.ctx.arc(0, 0, 5 + progress * 27, 0, Math.PI * 2);
       scene.ctx.stroke();
     }
-    scene.ctx.shadowBlur = 0;
-    scene.ctx.textAlign = "center";
-    scene.ctx.font =
-      "bold " +
-      (effect.type === "impact" ? 38 : 26) +
-      'px "Segoe UI",sans-serif';
-    scene.ctx.fillText(effect.text || "", 0, -55 - progress * 35);
+    if (effect.text) {
+      scene.ctx.shadowBlur = 0;
+      scene.ctx.textAlign = "center";
+      scene.ctx.font =
+        "bold " +
+        (effect.type === "impact" ? 38 : 26) +
+        'px "Segoe UI",sans-serif';
+      scene.ctx.fillText(effect.text, 0, -55 - progress * 35);
+    }
     scene.ctx.restore();
   }
-  scene.state.fx = scene.state.fx.filter((e) => e.life > 0);
+  scene.state.fx.length = live;
 }

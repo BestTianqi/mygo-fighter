@@ -28,11 +28,15 @@ export interface Fighter {
   jumps: number;
   combo: number;
   comboMs: number;
+  /** Brawls keep separate damage scaling and last connected pulse per opponent. */
+  targetCombos?: Record<number, { count: number; expiresAtTick: number }>;
+  meleeHits?: Record<number, number>;
   cancelDepth: number;
   contact: boolean;
   lastHitAt: number;
   buffer: string | null;
   bufferMs: number;
+  bufferCrouch?: boolean;
   jumpBufferMs: number;
   dashBufferMs: number;
   blinkBuffer: boolean;

@@ -2,12 +2,9 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   base: "./",
-  publicDir:
-    command === "build"
-      ? fileURLToPath(new URL("../output/web-public/", import.meta.url))
-      : "public",
+  publicDir: fileURLToPath(new URL("../output/web-public/", import.meta.url)),
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
@@ -24,4 +21,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}));
+});

@@ -48,6 +48,7 @@ export function createBattleScene(
     battleArena: 0,
     visualTime: 0,
     cameraFighter: null,
+    visibleSides: [],
     fx: [],
     flash: 0,
     inkMs: 0,
@@ -70,6 +71,7 @@ export function createBattleScene(
   });
   return {
     reset(arena: number) {
+      stageRenderer.reset();
       state.battleArena = arena;
       state.visualTime = state.flash = state.inkMs = 0;
       state.fx = [];
@@ -77,8 +79,9 @@ export function createBattleScene(
       state.cameraFighter = null;
     },
     consume(match: Match, events: CombatEvent[]) {
+      if (!events.length) return;
       const scene = context(match);
-      events.forEach((event) => consumeEvent(scene, event));
+      for (const event of events) consumeEvent(scene, event);
     },
     draw(match: Match, dt: number, videoBackground = false) {
       if (!match.paused) state.visualTime += dt;

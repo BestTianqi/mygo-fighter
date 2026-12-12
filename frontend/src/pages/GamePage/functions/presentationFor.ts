@@ -3,6 +3,7 @@ import type { FighterIdentity } from "../../../game/objects/Fighter";
 import type { Scheme } from "../../../game/objects/Scheme";
 import { schemeFor } from "../../../game/controls";
 import { MOVES } from "../../../game/engine";
+import { ultimateFinishFor } from "./ultimateFinishFor";
 export function presentationFor(
   assets: Assets,
   fighter: FighterIdentity,
@@ -41,6 +42,9 @@ export function presentationFor(
     : undefined;
   return {
     ...entry,
+    ...(entry.motionArt
+      ? { backdrop: ultimateFinishFor(assets, fighter)?.art }
+      : {}),
     ...(typeof referenced === "string" ? { video: referenced } : {}),
     slot: slot ?? entry.slot ?? null,
   };

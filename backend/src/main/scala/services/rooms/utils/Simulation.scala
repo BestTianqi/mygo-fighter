@@ -9,7 +9,7 @@ import scala.util.control.NonFatal
 final class Simulation private (context: Context, kernel: Value):
   // Keep resolved call targets; these methods are immutable for the context's lifetime.
   private val inputCall = kernel.getMember("input")
-  private val advanceCall = kernel.getMember("advance")
+  private val advanceCall = kernel.getMember("advanceRoom")
   private val pauseCall = kernel.getMember("pause")
   private val restartCall = kernel.getMember("restart")
   private val finishCall = kernel.getMember("completeFinish")
@@ -24,8 +24,11 @@ final class Simulation private (context: Context, kernel: Value):
       inputCall.execute(Int.box(side), Long.box(packet.seq), packet.input.noSpaces)
     ).void
 
-  private[rooms] def advance(ms: Double, now: Double): IO[Unit] = IO {
-    active = advanceCall.execute(Double.box(ms), Double.box(now)).asBoolean()
+  /** Returns whether the kernel holds reliable events, including from prior unsent ticks. */
+  private[rooms] def advance(ms: Double, now: Double): IO[Boolean] = IO {
+    val status = advanceCall.execute(Double.box(ms), Double.box(now)).asInt()
+    active = (status & 1) != 0
+    (status & 2) != 0
   }
   private[rooms] def pause(value: Boolean): IO[Unit] = IO {
     pauseCall.execute(Boolean.box(value))

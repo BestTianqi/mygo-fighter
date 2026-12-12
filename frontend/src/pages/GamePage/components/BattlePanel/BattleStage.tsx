@@ -1,5 +1,8 @@
 import { type ReactNode, type RefObject } from "react";
 import type { GameView } from "../../objects/GameView";
+import { MOVES } from "../../../../game/combatData";
+import { hasSuperCutin } from "../../../../game/data/superTransition";
+import { MotionBackdrop } from "./MotionBackdrop";
 import { UltimateBackgroundVideo } from "./UltimateBackgroundVideo";
 import type { superStageTransition } from "../../functions/superStageTransition";
 
@@ -25,13 +28,15 @@ export function BattleStage({
   children: ReactNode;
 }) {
   const videos = cutins.flatMap((media, side) =>
-    media?.video ? [{ media, side, cast: view.superCasts[side] }] : [],
+    media?.video || media?.backdrop
+      ? [{ media, side, cast: view.superCasts[side] }]
+      : [],
   );
   return (
     <div
       className={
         immersive
-          ? `relative flex min-h-0 flex-1 items-center justify-center [container-type:size] ${mobile ? "ml-[env(safe-area-inset-left)] mr-[env(safe-area-inset-right)]" : ""}`
+          ? `relative flex min-h-0 flex-1 items-center justify-center [container-type:size] ${mobile ? "ml-[env(safe-area-inset-left)] mr-[env(safe-area-inset-right)] portrait:pb-[min(44dvh,clamp(196px,57dvw,258px))]" : ""}`
           : undefined
       }
     >
@@ -48,24 +53,37 @@ export function BattleStage({
             style={{ visibility: transition.showVideo ? "visible" : "hidden" }}
             className={`pointer-events-none absolute inset-0 grid divide-x divide-white/25 ${videos.length === 3 ? "grid-cols-3" : videos.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
           >
-            {videos.map(({ media, side, cast }) => (
-              <UltimateBackgroundVideo
-                key={`${view.round}:${side}:${cast?.id}:${media.video}`}
-                media={media}
-                prepared={
-                  // Simultaneous mirror casts need independent media elements.
-                  videos.find((entry) => entry.media.video === media.video)
-                    ?.side === side
-                    ? view.preparedSuperVideos.get(media.video!)
-                    : undefined
-                }
-                timeMs={cast?.elapsedMs ?? 0}
-                paused={
-                  view.paused || !!cast?.held || (cast?.elapsedMs ?? 0) < 0
-                }
-                onEnd={() => onClearCutin(side)}
-              />
-            ))}
+            {videos.map(({ media, side, cast }) =>
+              media.backdrop ? (
+                <MotionBackdrop
+                  key={side}
+                  src={media.backdrop}
+                  underHud={
+                    !mobile &&
+                    !(cast && hasSuperCutin(MOVES[cast.attack]?.cinematic))
+                  }
+                  timeMs={cast?.elapsedMs ?? 0}
+                  durationMs={(media.duration ?? 3) * 1000}
+                />
+              ) : (
+                <UltimateBackgroundVideo
+                  key={`${view.round}:${side}:${cast?.id}:${media.video}`}
+                  media={media}
+                  prepared={
+                    // Simultaneous mirror casts need independent media elements.
+                    videos.find((entry) => entry.media.video === media.video)
+                      ?.side === side
+                      ? view.preparedSuperVideos.get(media.video!)
+                      : undefined
+                  }
+                  timeMs={cast?.elapsedMs ?? 0}
+                  paused={
+                    view.paused || !!cast?.held || (cast?.elapsedMs ?? 0) < 0
+                  }
+                  onEnd={() => onClearCutin(side)}
+                />
+              ),
+            )}
             <div
               className="absolute inset-0 bg-black"
               style={{ opacity: 0.32 * transition.stageOpacity }}

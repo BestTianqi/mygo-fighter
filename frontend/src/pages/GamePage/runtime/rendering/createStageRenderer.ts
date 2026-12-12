@@ -12,6 +12,57 @@ export function createStageRenderer(
 ) {
   let battleArena = 0,
     visualTime = 0;
+  // Keep one device-resolution copy only when the camera has settled. During
+  // pans and hit shake, draw straight from the art so no second sampling pass
+  // can blur the set or clip its overscan.
+  let backdrop: CanvasRenderingContext2D | null = null;
+  let lastView: StageView | undefined;
+  let lastImage: RenderImage | undefined;
+  let cached = false;
+  function paintSet(
+    image: RenderImage,
+    stage: Stage,
+    view: StageView,
+    shaking: boolean,
+  ) {
+    const { width, height } = ctx.canvas;
+    if (
+      shaking ||
+      image !== lastImage ||
+      !lastView ||
+      Math.abs(view.x - lastView.x) > 1e-6 ||
+      Math.abs(view.y - lastView.y) > 1e-6 ||
+      Math.abs(view.zoom - lastView.zoom) > 1e-9
+    ) {
+      lastView = shaking ? undefined : view;
+      lastImage = image;
+      cached = false;
+      drawArenaArtwork(ctx, image, stage.artBounds, view);
+      return;
+    }
+    backdrop ??= document.createElement("canvas").getContext("2d");
+    if (!backdrop) {
+      drawArenaArtwork(ctx, image, stage.artBounds, view);
+      return;
+    }
+    const buffer = backdrop.canvas;
+    if (buffer.width !== width || buffer.height !== height) {
+      buffer.width = width;
+      buffer.height = height;
+      cached = false;
+    }
+    if (!cached) {
+      backdrop.setTransform(width / 960, 0, 0, height / 540, 0, 0);
+      backdrop.imageSmoothingQuality = "high";
+      backdrop.clearRect(0, 0, 960, 540);
+      drawArenaArtwork(backdrop, image, stage.artBounds, view);
+      cached = true;
+    }
+    ctx.save();
+    ctx.resetTransform();
+    ctx.drawImage(buffer, 0, 0);
+    ctx.restore();
+  }
   function drawStageAtmosphere(stage: Stage) {
     // Lights and weather are painted over the set before the fighters.
     const time = reducedMotion ? 0 : visualTime,
@@ -164,7 +215,7 @@ export function createStageRenderer(
     }
     ctx.restore();
   }
-  function drawBackground(view: StageView) {
+  function drawBackground(view: StageView, shaking: boolean) {
     const stage = assets.stages[battleArena];
     const image = getImage(assets.backgrounds[battleArena]);
     if (!image) {
@@ -172,7 +223,7 @@ export function createStageRenderer(
       ctx.fillRect(0, 0, 960, 540);
       return false;
     }
-    drawArenaArtwork(ctx, image, stage.artBounds, view);
+    paintSet(image, stage, view, shaking);
     const bounds = stage.artBounds;
     ctx.save();
     ctx.translate(
@@ -256,10 +307,16 @@ export function createStageRenderer(
   }
 
   return {
-    background(arena: number, time: number, view: StageView) {
+    reset() {
+      if (backdrop) backdrop.canvas.width = 0;
+      backdrop = null;
+      lastImage = lastView = undefined;
+      cached = false;
+    },
+    background(arena: number, time: number, view: StageView, shaking = false) {
       battleArena = arena;
       visualTime = time;
-      return drawBackground(view);
+      return drawBackground(view, shaking);
     },
     drawSurfaceCues,
   };

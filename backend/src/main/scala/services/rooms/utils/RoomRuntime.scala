@@ -74,9 +74,12 @@ final case class RoomRuntime(
 
   private[rooms] def view: IO[RoomView] = state.get.map(RoomRuntime.publicView)
   private[rooms] def broadcast: IO[Unit] =
-    (view, peers.get).tupled.flatMap((room, clients) =>
-      clients.values.toList.traverse_(_.send("room", room.asJson))
-    ) *> signal
+    (view, peers.get).tupled.flatMap { (room, clients) =>
+      val frame = WebSocketFrame.Text(
+        Json.obj("type" -> Json.fromString("room"), "data" -> room.asJson).noSpaces
+      )
+      clients.values.toList.traverse_(_.control.tryOffer(frame).void)
+    } *> signal
 
   private[rooms] def resetLobby: IO[Unit] =
     simulation.getAndSet(None).flatMap(_.traverse_(_.close)) *>
@@ -137,51 +140,65 @@ final case class RoomRuntime(
           }) *>
             lastTick.getAndSet(now).flatMap { previous =>
               simulation.get.flatMap(_.traverse_ { engine =>
-                engine.advance(
-                  if engine.running then math.min(50d, (now - previous).toNanos.toDouble / 1000000d)
-                  else 0d,
-                  now.toNanos.toDouble / 1000000d
-                ) *>
-                  lastSend.get.flatMap { sent =>
-                    if engine.running && now - sent < 16666666.nanos then IO.unit
-                    else
-                      peers.get.flatMap { clients =>
-                        if clients.isEmpty then engine.eventBatch.void
-                        else
-                          (engine.eventBatch, engine.packet, state.get).tupled.flatMap {
-                            (batch, packet, room) =>
-                              IO.monotonic.flatMap { finished =>
-                                val updateMs = (finished - now).toNanos.toDouble / 1000000d
-                                // The kernel is trusted and already serialized. Add transport metadata once.
-                                val stateFrame =
-                                  WebSocketFrame.Text(
-                                    s"""{"type":"state","data":{"generation":${room.generation},"serverUpdateMs":$updateMs,${packet
-                                        .drop(1)}}"""
-                                  )
-                                val eventFrame = batch.map(events =>
-                                  WebSocketFrame.Text(
-                                    s"""{"type":"events","data":{"generation":${room.generation},${events
-                                        .drop(1)}}"""
-                                  )
-                                )
-                                clients.values.toList.traverse_ { peer =>
-                                  eventFrame.traverse_(peer.sendEvent) *> peer.latest
-                                    .set(Some(stateFrame))
-                                } *> lastSend
-                                  .set(
-                                    sent + (((now - sent).toNanos / 16666666L) * 16666666L).nanos
-                                  )
-                              }
-                          }
-                      }
-                  }
+                engine
+                  .advance(
+                    if engine.running then
+                      math.min(50d, (now - previous).toNanos.toDouble / 1000000d)
+                    else 0d,
+                    now.toNanos.toDouble / 1000000d
+                  )
+                  .flatMap(hasEvents => publish(engine, now, hasEvents))
               })
             }
         ).as(true).guarantee(lock.release)
     }
   }
 
+  private def publish(engine: Simulation, now: FiniteDuration, hasEvents: Boolean): IO[Unit] =
+    lastSend.get.flatMap { sent =>
+      val period = 16666666L
+      val elapsed = (now - sent).toNanos
+      if engine.running && elapsed < period then IO.unit
+      else
+        peers.get.flatMap { clients =>
+          val events = if hasEvents then engine.eventBatch else IO.pure(None)
+          if clients.isEmpty then events.void
+          else
+            (events, engine.packet, state.get).tupled.flatMap { (batch, packet, room) =>
+              IO.monotonic.flatMap { finished =>
+                val updateMs = (finished - now).toNanos.toDouble / 1000000d
+                val generation = room.generation
+                val latest = Some(
+                  RoomRuntime.frame(
+                    s"""{"type":"state","data":{"generation":$generation,"serverUpdateMs":$updateMs,""",
+                    packet
+                  )
+                )
+                val reliable = batch.map(events =>
+                  RoomRuntime.frame(
+                    s"""{"type":"events","data":{"generation":$generation,""",
+                    events
+                  )
+                )
+                clients.values.toList.traverse_ { peer =>
+                  reliable.traverse_(peer.sendEvent) *> peer.latest.set(latest)
+                } *> lastSend.set(sent + ((elapsed / period) * period).nanos)
+              }
+            }
+        }
+    }
+
 object RoomRuntime:
+  /** The in-process kernel emits a JSON object. Append its fields without copying a substring. */
+  private def frame(prefix: String, payload: String): WebSocketFrame =
+    WebSocketFrame.Text(
+      new java.lang.StringBuilder(prefix.length + payload.length)
+        .append(prefix)
+        .append(payload, 1, payload.length)
+        .append('}')
+        .toString
+    )
+
   private[rooms] def publicView(s: RoomState): RoomView =
     RoomView(
       s.code,

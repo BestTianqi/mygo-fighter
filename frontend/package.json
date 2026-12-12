@@ -4,6 +4,7 @@
   "version": "2.0.1",
   "type": "module",
   "scripts": {
+    "predev": "node ../scripts/prepare-web-assets.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "node ../scripts/build-frontend.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.kernel.json"

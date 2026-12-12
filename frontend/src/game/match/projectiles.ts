@@ -1,8 +1,13 @@
 import { MOVES, WORLD } from "../combatData";
 import type { Match } from "../engine";
-import type { Fighter } from "../objects/Fighter";
 import type { Minion } from "../objects/Minion";
-import { hurtbox, ringTouches, sweptContact } from "./collision";
+import type { Wave } from "../objects/Wave";
+import {
+  hurtbox,
+  ringTouches,
+  sweptContact,
+  type CombatBody,
+} from "./collision";
 import type { Move } from "../objects/Move";
 
 export function spawnWave(
@@ -70,6 +75,20 @@ export function spawnWave(
         }
       : {}),
   });
+}
+
+function contactTime(
+  w: Wave,
+  start: { x: number; y: number },
+  body: CombatBody,
+) {
+  const box = hurtbox(body);
+  if (w.maxVertical !== undefined && w.originY !== undefined) {
+    box.bottom = Math.max(box.bottom, w.originY - w.maxVertical);
+    box.top = Math.min(box.top, w.originY + w.maxVertical);
+    if (box.bottom >= box.top) return Infinity;
+  }
+  return sweptContact(box, start.x, start.y, w.x, w.y, w.rx!, w.ry!);
 }
 
 export function updateWaves(match: Match): void {
@@ -148,15 +167,15 @@ export function updateWaves(match: Match): void {
         match.events.push({ type: "clash", x: (a.x + b.x) / 2, y: a.y });
       }
     }
-  for (const [index, w] of match.waves.entries()) {
-    const start = starts[index];
+  // A parry in hit() can append a reply. It has no sweep yet and starts aging
+  // on the next combat tick, after hitstop, like every other newly born wave.
+  for (let index = 0; index < starts.length; index++) {
+    const start = starts[index],
+      w = match.waves[index];
     if (w.life <= 0) continue;
-    const contacts: {
-      body: Fighter | Minion;
-      time: number;
-      side: number;
-      minion: boolean;
-    }[] = [];
+    let firstTime = Infinity,
+      firstSide = -1;
+    let firstMinion: Minion | undefined;
     for (const targetSide of match.enemySides(w.owner)) {
       const target = match.fighters[targetSide];
       if (w.radial) {
@@ -170,8 +189,9 @@ export function updateWaves(match: Match): void {
           match.hit(w.owner, w.attack, w.x, w.y, w.impact, targetSide);
         }
         const group = target.summons;
-        for (const unit of [...(group?.units || [])]) {
-          const mark = targetSide + ":" + group!.bornAt + ":" + unit.id;
+        if (!group) continue;
+        for (const unit of group.units) {
+          const mark = targetSide + ":" + group.bornAt + ":" + unit.id;
           if (
             !w.hitMinions!.includes(mark) &&
             ringTouches(hurtbox(unit), w.x, w.y, w.radius!, w.previousRadius!)
@@ -182,52 +202,41 @@ export function updateWaves(match: Match): void {
         }
         continue;
       }
-      const contact = (body: Fighter | Minion, minion: boolean) => {
-        const box = hurtbox(body);
-        if (w.maxVertical !== undefined && w.originY !== undefined) {
-          box.bottom = Math.max(box.bottom, w.originY - w.maxVertical);
-          box.top = Math.min(box.top, w.originY + w.maxVertical);
-          if (box.bottom >= box.top) return;
+      // A strict comparison preserves the prior stable order on tied contacts.
+      if (!match.invulnerable(target)) {
+        const time = contactTime(w, start, target);
+        if (time < firstTime) {
+          firstTime = time;
+          firstSide = targetSide;
+          firstMinion = undefined;
         }
-        const time = sweptContact(
-          box,
-          start.x,
-          start.y,
-          w.x,
-          w.y,
-          w.rx!,
-          w.ry!,
-        );
-        if (Number.isFinite(time))
-          contacts.push({ body, time, side: targetSide, minion });
-      };
-      if (!match.invulnerable(target)) contact(target, false);
-      for (const unit of target.summons?.units ?? []) contact(unit, true);
+      }
+      if (target.summons)
+        for (const unit of target.summons.units) {
+          const time = contactTime(w, start, unit);
+          if (time < firstTime) {
+            firstTime = time;
+            firstSide = targetSide;
+            firstMinion = unit;
+          }
+        }
     }
-    if (w.radial) continue;
-    contacts.sort((a, b) => a.time - b.time);
-    const first = contacts[0];
-    if (first) {
-      if (!first.minion)
+    if (firstSide >= 0) {
+      if (!firstMinion)
         match.hit(
           w.owner,
           w.attack || "wave",
-          start.x + (w.x - start.x) * first.time,
-          start.y + (w.y - start.y) * first.time,
+          start.x + (w.x - start.x) * firstTime,
+          start.y + (w.y - start.y) * firstTime,
           { ...w.impact, projectileRadiusY: w.ry },
-          first.side,
+          firstSide,
         );
-      else
-        match.hitMinion(
-          w.owner,
-          first.body as Minion,
-          w.attack || "wave",
-          w.impact,
-        );
+      else match.hitMinion(w.owner, firstMinion, w.attack || "wave", w.impact);
       w.life = 0;
     }
   }
-  for (const [index, w] of match.waves.entries()) {
+  for (let index = 0; index < starts.length; index++) {
+    const w = match.waves[index];
     w.life = starts[index].rangeEnd ? 0 : w.life - 10;
     if (w.life <= 0 && w.attack === "ranaParfait")
       match.events.push({

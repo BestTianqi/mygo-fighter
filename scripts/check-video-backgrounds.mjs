@@ -173,6 +173,7 @@ try {
   }
   for (const side of [0, 1, 2, null]) {
     const cutins = Array.from({ length: 3 }, (_, i) => ({ video: `${i}.mp4` }));
+    const prepared = [];
     const runtime = Object.assign(
       Object.create(module.exports.GameRuntime.prototype),
       {
@@ -181,7 +182,12 @@ try {
           fighters: [{}, {}, {}],
         },
         renderer: { consume() {} },
-        audio: { consume() {} },
+        audio: {
+          consume() {},
+          prepare(match) {
+            prepared.push(match);
+          },
+        },
         input: { clear() {} },
         view: { cutins, finishVideoMs: 2000 },
         finishVideoMs: 2000,
@@ -198,6 +204,11 @@ try {
     assert.equal(runtime.view.finishVideoMs, null);
     runtime.consume([{ type: "roundAdvance" }]);
     assert.deepEqual(runtime.view.cutins, [null, null, null]);
+    assert.deepEqual(
+      prepared,
+      [runtime.match],
+      "warm the next active fighters once",
+    );
   }
 } finally {
   globalThis.matchMedia = originalMatchMedia;

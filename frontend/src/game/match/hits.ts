@@ -4,6 +4,27 @@ import type { Fighter } from "../objects/Fighter";
 import type { Move } from "../objects/Move";
 import { clamp, outgoingMultiplier, RESONANCE_UNITS } from "./combatMath";
 
+export type HitImpact = Partial<Move> & { contact?: { x: number; y: number } };
+
+function advanceCombo(match: Match, source: Fighter, target: number) {
+  const windowMs = 1000;
+  if (match.isBrawl) {
+    // Scaling follows each defender. inputTick pauses during hitstop and intros,
+    // just like the HUD's comboMs, and survives a JSON snapshot/replay.
+    const combos = (source.targetCombos ??= {});
+    const previous = combos[target];
+    source.combo =
+      previous && previous.expiresAtTick > match.inputTick
+        ? previous.count + 1
+        : 1;
+    combos[target] = {
+      count: source.combo,
+      expiresAtTick: match.inputTick + windowMs / 10,
+    };
+  } else source.combo = source.comboMs > 0 ? source.combo + 1 : 1;
+  source.comboMs = windowMs;
+}
+
 export function invulnerable(f: Fighter): boolean {
   return (
     f.knockdown > 0 ||
@@ -19,9 +40,9 @@ export function hit(
   match: Match,
   side: number,
   attack: string,
-  x: number,
-  y: number,
-  impact: Partial<Move> = {},
+  x: number | undefined,
+  y: number | undefined,
+  impact: HitImpact = {},
   targetSide = match.targetSide(side),
 ): void {
   const a = match.fighters[side],
@@ -40,7 +61,7 @@ export function hit(
     (attack === "heavy" ? ROSTER[a.character].heavyDamage : move.damage) *
     multiplier;
   const sourceX = x ?? a.x,
-    sourceY = y ?? a.y + 100;
+    sourceY = impact.contact?.y ?? y ?? a.y + 100;
   const radiusY = move.projectileRadiusY || 0;
   const parry = MOVES[b.attack ?? ""];
   if (
@@ -123,8 +144,7 @@ export function hit(
             : 0)) * multiplier,
     );
   else {
-    a.combo = a.comboMs > 0 ? a.combo + 1 : 1;
-    a.comboMs = 1000;
+    advanceCombo(match, a, targetSide);
     if (
       a.character === 4 &&
       move.category === "normal" &&
@@ -223,6 +243,8 @@ export function hit(
       b.hardStun = Math.max(b.hardStun, move.hardStun);
     if (attack === "throw" && a.backThrow) {
       [a.x, b.x] = [b.x, a.x];
+      // Both were grounded at acquisition, possibly on different elevations.
+      [a.y, b.y] = [b.y, a.y];
       a.facing *= -1;
       b.facing = -a.facing;
     }
@@ -320,7 +342,7 @@ export function hit(
     counter,
     weight,
     combo: a.combo,
-    x: x ?? b.x,
-    y: y ?? b.y + contactHeight,
+    x: impact.contact?.x ?? x ?? b.x,
+    y: impact.contact?.y ?? y ?? b.y + contactHeight,
   });
 }

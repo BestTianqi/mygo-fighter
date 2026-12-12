@@ -47,6 +47,7 @@ export function drawBattle(
       scene.state.battleArena,
       scene.state.visualTime,
       view,
+      !!scene.state.impactMotion,
     );
   drawOpeningBackdrop(scene);
   if (scene.state.inkMs > 0) {
@@ -67,11 +68,14 @@ export function drawBattle(
   scene.ctx.translate(-view.x, -view.y);
   if (!painted) scene.stageRenderer.drawSurfaceCues(scene.match);
   drawSuperAura(scene);
-  scene.match.fighters.forEach((value) => drawMaskAura(scene, value));
+  for (const fighter of scene.match.fighters) drawMaskAura(scene, fighter);
   drawMujicaEffects(scene);
-  const visibleSides = scene.match.fighters.flatMap((f, side) =>
-    scene.match.isBrawl && f.hp <= 0 ? [] : [side],
-  );
+  const visibleSides = scene.state.visibleSides;
+  visibleSides.length = 0;
+  for (let side = 0; side < scene.match.fighters.length; side++) {
+    if (!scene.match.isBrawl || scene.match.fighters[side].hp > 0)
+      visibleSides.push(side);
+  }
   for (const side of visibleSides) drawOffenseEffect(scene, side);
   for (const side of visibleSides) drawSoyoEffect(scene, side);
   drawVocalAuras(scene);

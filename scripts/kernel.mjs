@@ -1,9 +1,15 @@
+import { existsSync } from "node:fs";
 import { build } from "esbuild";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const defaultRoot = path.resolve(
-  fileURLToPath(new URL("..", import.meta.url)),
+const defaultRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+
+export const catalogRoot = new URL(
+  existsSync(new URL("../edition.json", import.meta.url))
+    ? "../frontend/dist/"
+    : "../frontend/public/",
+  import.meta.url,
 );
 
 /**
