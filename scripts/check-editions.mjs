@@ -97,11 +97,28 @@ for (const variant of ["full", "lite"]) {
     "transformMusic",
   ])
     assert.deepEqual(a[k], raw[k]);
-  const { showcaseArts, ...otherAssets } = a;
+  const { showcaseArts, previewCloseups, ...otherAssets } = a;
+  assert.deepEqual(
+    Object.keys(previewCloseups),
+    Object.keys(raw.ultimateFinishes),
+  );
+  for (const [id, forms] of Object.entries(previewCloseups)) {
+    assert.deepEqual(
+      Object.keys(forms).sort(),
+      Object.keys(showcaseArts[id]).sort(),
+    );
+    for (const { src, focus } of Object.values(forms)) {
+      assert.match(src, /^\/media\/[a-f0-9]{20}\.webp$/);
+      assert(Number.isFinite(focus) && focus >= 0 && focus <= 1);
+    }
+  }
   atlasCheck(otherAssets, raw);
   for (const [id, forms] of Object.entries(raw.ultimateFinishes)) {
     assert.deepEqual(Object.keys(showcaseArts[id]), Object.keys(forms));
-    for (const url of Object.values(showcaseArts[id])) {
+    for (const url of [
+      ...Object.values(showcaseArts[id]),
+      ...Object.values(previewCloseups[id]).map((item) => item.src),
+    ]) {
       const image = await readFile(join(web, url.slice(1)));
       assert.equal(image.toString("ascii", 8, 12), "WEBP");
       const header = image.toString("ascii", 12, 16);

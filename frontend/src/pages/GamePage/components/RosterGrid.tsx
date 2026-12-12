@@ -16,7 +16,7 @@ export function RosterGrid({
 }: {
   assets: Assets;
   preview: number;
-  onPreview: (id: number) => void;
+  onPreview?: (id: number) => void;
   onChoose: (id: number) => void;
   disabled?: boolean;
   isDisabled?: (id: number) => boolean;
@@ -31,6 +31,9 @@ export function RosterGrid({
     >
       {ROSTER.map((character, id) => {
         const banned = bans.includes(id);
+        const unavailable = disabled || banned || isDisabled?.(id);
+        const previewTile =
+          !unavailable && onPreview ? () => onPreview(id) : undefined;
         const sides = teams.flatMap((team, side) =>
           team.includes(id) ? [side] : [],
         );
@@ -38,9 +41,9 @@ export function RosterGrid({
           <button
             type="button"
             key={id}
-            disabled={disabled || banned || isDisabled?.(id)}
-            onFocus={() => onPreview(id)}
-            onMouseEnter={() => onPreview(id)}
+            disabled={unavailable}
+            onFocus={previewTile}
+            onMouseEnter={previewTile}
             onClick={() => onChoose(id)}
             aria-label={`${banned ? "已禁用" : "选择"}${character.name}`}
             aria-pressed={preview === id}

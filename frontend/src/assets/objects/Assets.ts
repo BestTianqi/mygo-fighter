@@ -86,6 +86,12 @@ export interface Assets {
   soyoSuperVideo?: string;
   soyoFinishArt?: string;
   uikaFinishArt?: string;
+  previewCloseups?: Record<
+    string,
+    Partial<
+      Record<"normal" | "stage" | "penguin", { src: string; focus: number }>
+    >
+  >;
   showcaseArts?: Record<
     string,
     { normal: string; stage?: string; penguin?: string }

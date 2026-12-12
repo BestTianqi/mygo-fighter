@@ -16,7 +16,8 @@ final case class EdgeConfig(
     forwardTimeoutMs: Int,
     wsQueueFrames: Int,
     trustLocalProxy: Boolean,
-    internalSecret: Option[String]
+    internalSecret: Option[String],
+    toyOrigins: Set[String]
 )
 
 object EdgeConfig:
@@ -42,9 +43,26 @@ object EdgeConfig:
       forwardTimeoutMs,
       wsQueueFrames,
       sys.env.get("TRUST_LOCAL_PROXY").contains("true"),
-      optional("INTERNAL_SECRET")
+      optional("INTERNAL_SECRET"),
+      parseOrigins(optional("TOY_ORIGINS"))
     )
   }
+
+  private def parseOrigins(raw: Option[String]): Set[String] =
+    raw.toList
+      .flatMap(_.split(","))
+      .map { value =>
+        val origin = value.trim.stripSuffix("/")
+        val uri = java.net.URI.create(origin)
+        require(
+          uri.getScheme == "https" && uri.getHost != null && uri.getUserInfo == null &&
+            uri.getPath.isEmpty && uri.getQuery == null && uri.getFragment == null &&
+            uri.getPort != 0 && uri.getPort <= 65535,
+          "TOY_ORIGINS requires exact HTTPS origins without paths"
+        )
+        origin
+      }
+      .toSet
 
   private def optional(name: String): Option[String] =
     sys.env.get(name).map(_.trim).filter(_.nonEmpty)

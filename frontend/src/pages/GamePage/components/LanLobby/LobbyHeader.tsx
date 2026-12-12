@@ -81,9 +81,15 @@ export function LobbyHeader({ model }: { model: LanLobbyModel }) {
           ))}
         </select>
       </label>
-      {side === 0 && !model.bothConnected && (
-        <RoomInvite key={room.code} code={room.code} />
-      )}
+      {side === 0 &&
+        !model.bothConnected &&
+        (import.meta.env.MODE === "toy" ? (
+          <p className="basis-full text-sm text-ivory">
+            好友打开同一个 TOY，点「联机对战」，输入上方六位房间码即可加入。
+          </p>
+        ) : (
+          <RoomInvite key={room.code} code={room.code} />
+        ))}
     </header>
   );
 }

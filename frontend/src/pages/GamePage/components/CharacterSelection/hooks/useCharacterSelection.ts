@@ -87,7 +87,9 @@ export function useCharacterSelection(
           !unavailable.includes(index),
       );
       setPreview(
-        accepted && !controller.isComplete()
+        accepted &&
+          !controller.isComplete() &&
+          (next.rules.banCount > 0 || side !== selection.active[0])
           ? (nextPick ?? (suggested >= 0 ? suggested : id))
           : id,
       );

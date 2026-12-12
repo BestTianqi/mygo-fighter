@@ -28,7 +28,7 @@ export function LobbyReadiness({ model }: { model: LanLobbyModel }) {
         ? "正在加载角色，所有人完成后同时开战。"
         : !bothConnected
           ? model.side === 0
-            ? `把邀请发给朋友，等 ${model.playerCount} 位玩家到齐。你可以先选角色。`
+            ? `把房间码发给朋友，等 ${model.playerCount} 位玩家到齐。你可以先选角色。`
             : `已加入房间，等待 ${model.playerCount} 位玩家到齐。你可以先选角色。`
           : drafting
             ? !myTurn

@@ -133,6 +133,42 @@ export async function prepareWebAssets(root = workspace, edition = "full") {
     }
     if (![0, 1, 2].every((id) => closeups.has(id)))
       throw new Error("Missing character close-ups");
+    // Keep selection stills separate from the KO artwork and skill movies.
+    input.previewCloseups = {};
+    for (const [id, focus] of [0.59, 0.39, 0.5].entries())
+      input.previewCloseups[id] = { normal: { src: closeups.get(id), focus } };
+    const portraits = await loadCatalog(
+      join(optimized, "closeups/manifest.json"),
+    );
+    for (const item of portraits) {
+      const { character, form, output, focus } = item;
+      if (
+        !Number.isInteger(character) ||
+        !["normal", "stage", "penguin"].includes(form) ||
+        !input.ultimateFinishes[character]?.[form] ||
+        input.previewCloseups[character]?.[form] ||
+        !valid.test(output) ||
+        !output.endsWith(".webp") ||
+        !Number.isSafeInteger(item.bytes) ||
+        !item.sha256 ||
+        !Number.isFinite(focus) ||
+        focus < 0 ||
+        focus > 1
+      )
+        throw new Error(
+          "Invalid selection portrait: " + character + " " + form,
+        );
+      const forms = (input.previewCloseups[character] ??= {});
+      forms[form] = { src: output, focus };
+      sources.set(output, {
+        file: join(optimized, "closeups", output.slice(7)),
+        ...item,
+      });
+    }
+    for (const [id, forms] of Object.entries(input.ultimateFinishes)) {
+      if (Object.keys(forms).some((form) => !input.previewCloseups[id]?.[form]))
+        throw new Error("Missing selection portrait for " + id);
+    }
     input.showcaseArts = {};
     for (const [id, forms] of Object.entries(input.ultimateFinishes)) {
       input.showcaseArts[id] = Object.fromEntries(

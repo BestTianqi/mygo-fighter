@@ -12,7 +12,6 @@ import org.http4s.websocket.WebSocketFrame
 import org.http4s.{HttpRoutes, Request, Response, Status}
 import services.edge.objects.EdgeConnection
 import services.edge.utils.{InstanceClient, SocketProxy}
-import services.system.routes.OriginCheck
 
 /** Public `/ws` entry. The edge authenticates the room code, opens one upstream socket to the rooms
   * instance that owns it and relays complete frames in both directions; no room state is copied.
@@ -27,19 +26,17 @@ object EdgeSocketRoutes:
       sockets: SocketProxy,
       builder: WebSocketBuilder2[IO]
   ): HttpRoutes[IO] = HttpRoutes.of[IO] { case request @ GET -> Root / "ws" =>
-    if !OriginCheck.sameOrigin(request) then Forbidden()
-    else
-      roomCode(request) match
-        case None       => BadRequest(Json.obj("error" -> "缺少房间码".asJson))
-        case Some(code) =>
-          client
-            .owner(code)
-            .flatMap {
-              case None              => errorSocket(builder, ConnectionLost)
-              case Some(instanceUrl) =>
-                connect(connection, sockets, builder, upstreamUrl(instanceUrl, code), code)
-            }
-            .handleErrorWith(failureResponse)
+    roomCode(request) match
+      case None       => BadRequest(Json.obj("error" -> "缺少房间码".asJson))
+      case Some(code) =>
+        client
+          .owner(code)
+          .flatMap {
+            case None              => errorSocket(builder, ConnectionLost)
+            case Some(instanceUrl) =>
+              connect(connection, sockets, builder, upstreamUrl(instanceUrl, code), code)
+          }
+          .handleErrorWith(failureResponse)
   }
 
   /** Allocates the upstream resource for the lifetime of the browser socket. Both relay directions

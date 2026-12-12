@@ -21,7 +21,7 @@ npm run build:toy
 - `output/bilibili-toy/MyGO-Fighter-TOY-full.zip`
 - `output/bilibili-toy/MyGO-Fighter-TOY-lite.zip`
 
-入口是 ZIP 根目录的 `index.html`。TOY 使用相对资源路径，移除外站联机跳转、联机教程和历史房间恢复，保留本地玩法。手机和桌面窄预览窗使用同一套紧凑血条。建议在预览中依次测试选人、对战、放大招和换人。
+入口是 ZIP 根目录的 `index.html`。TOY 使用相对资源路径。可直接在内嵌页打开「联机对战」和「联机教程」，通过六位房间码联机。进入本地玩法无需连接联机服务器。正式联机需要开通自有 API 权限并更新服务器，详见 [TOY 联机部署](toy-online.md)。手机和桌面窄预览窗使用同一套紧凑血条。建议在预览中依次测试选人、对战、放大招和换人。
 
 构建会校验 ZIP 完整性、资源路径、入口文件不超过 1,000,000 字节，以及每个版本压缩和解压后的文件总量都不超过 50,000,000 字节。上传前请核对素材授权和 [B 站 Toy 开发者 FAQ](https://www.bilibili.com/opus/1241171666570051585)。构建不会自动发布。
 
@@ -44,5 +44,6 @@ npm run build:editions
 常规发布直接使用仓库中审核过的派生素材，无需本机原片。
 
 1. 原始运行素材位于 `frontend/public`。修改图集后用 `python tools/optimize_web_assets.py` 重新排布和压缩，需安装 Pillow。动作帧保留原始宽高和足点，帧间保留透明间隔。
-2. 电影片段的来源、截取时间和校验值在 `assets/optimized-web/cinema/manifest.json`。重新转码使用 `python tools/pack_cinematics.py --input <审核目录>`，需安装 imageio-ffmpeg。审核目录含 `manifest.json` 的 `clips` 映射及 `clean/` 中按旧视频文件名保存的匹配母片。`ready` 使用高清片段，`unmatched` 出招保留原视频，击杀结算使用对应形态的动态原画。游戏音频仍使用独立音轨。选人和结算共用高清角色图。使用 `python tools/export_finish_stills.py --masters <审核目录>/clean` 从审核母片导出爱音和灯的常态近景及素世的结算特写。
-3. 重新运行两个构建命令。大招的效果和判定只由共享内核控制，媒体分支不修改战斗状态。
+2. 电影片段的来源、截取时间和校验值在 `assets/optimized-web/cinema/manifest.json`。重新转码使用 `python tools/pack_cinematics.py --input <审核目录>`，需安装 imageio-ffmpeg。审核目录含 `manifest.json` 的 `clips` 映射及 `clean/` 中按旧视频文件名保存的匹配母片。`ready` 使用高清片段，`unmatched` 出招保留原视频，击杀结算使用对应形态的动态原画。游戏音频仍使用独立音轨。选人近景与结算图独立配置。使用 `python tools/export_finish_stills.py --masters <审核目录>/clean` 从审核母片导出爱音和灯的常态近景及素世的结算特写。
+3. 使用 `python tools/export_selection_closeups.py <剧集父目录>` 补充选人特写。参数目录下应有 `mp4/` 和 `BanG Dream! Ave Mujica/`，其余镜头来自项目内视频和动图。`assets/optimized-web/closeups/manifest.json` 记录了角色、形态、原始帧号与横向焦点。
+4. 重新运行两个构建命令。大招的效果和判定只由共享内核控制，媒体分支不修改战斗状态。

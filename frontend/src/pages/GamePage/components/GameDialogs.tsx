@@ -13,7 +13,7 @@ export function GameDialogs({
   runtime: Pick<GameRuntime, "closeDialog" | "openLobby">;
 }) {
   if (!view.dialog) return null;
-  if (import.meta.env.MODE !== "toy" && view.dialog === "onlineGuide")
+  if (view.dialog === "onlineGuide")
     return (
       <OnlineGuide
         onClose={() => runtime.closeDialog()}

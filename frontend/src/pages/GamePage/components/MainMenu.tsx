@@ -46,7 +46,11 @@ export function MainMenu({
   const poster = posters[band];
   const firstMode = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (runtime && document.activeElement === document.body)
+    if (
+      runtime &&
+      import.meta.env.MODE !== "toy" &&
+      document.activeElement === document.body
+    )
       firstMode.current?.focus({ preventScroll: true });
   }, [runtime]);
   const modes = [
@@ -71,16 +75,16 @@ export function MainMenu({
       run: () => runtime?.begin("practice"),
     },
   ];
-  if (import.meta.env.MODE !== "toy")
-    modes.push({
-      label: "联机对战",
-      en: "ONLINE",
-      run: () =>
-        import.meta.env.MODE === "pages" ||
-        launchOptions.get("standalone") === "1"
-          ? location.assign(onlineLink(publicGameURL))
-          : runtime?.openLobby(),
-    });
+  modes.push({
+    label: "联机对战",
+    en: "ONLINE",
+    run: () =>
+      import.meta.env.MODE === "pages" ||
+      (import.meta.env.MODE !== "toy" &&
+        launchOptions.get("standalone") === "1")
+        ? location.assign(onlineLink(publicGameURL))
+        : runtime?.openLobby(),
+  });
   return (
     <section className="fight-hub" aria-label="主菜单" data-band={band}>
       <div className="fight-poster" key={poster.name}>
@@ -97,14 +101,12 @@ export function MainMenu({
           >
             操作说明
           </button>
-          {import.meta.env.MODE !== "toy" && (
-            <button
-              disabled={!runtime}
-              onClick={() => runtime?.showDialog("onlineGuide")}
-            >
-              联机教程
-            </button>
-          )}
+          <button
+            disabled={!runtime}
+            onClick={() => runtime?.showDialog("onlineGuide")}
+          >
+            联机教程
+          </button>
         </nav>
       </header>
       <div className="hub-play">

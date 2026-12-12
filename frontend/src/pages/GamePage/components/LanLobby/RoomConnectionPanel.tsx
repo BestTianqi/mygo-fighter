@@ -8,7 +8,9 @@ export function RoomConnectionPanel({ model }: { model: LanLobbyModel }) {
     <div className="room-connection space-y-4" aria-busy={working}>
       <section className="bg-panel p-4 sm:p-5" aria-label="创建房间">
         <p className="mb-4 text-xs leading-5 text-muted">
-          第一次开房？点「创建房间」，再把邀请链接发给朋友。
+          {import.meta.env.MODE === "toy"
+            ? "创建房间后，把六位房间码发给朋友。双方可以使用不同网络。"
+            : "第一次开房？点「创建房间」，再把邀请链接发给朋友。"}
         </p>
         <Button
           primary
@@ -37,7 +39,9 @@ export function RoomConnectionPanel({ model }: { model: LanLobbyModel }) {
         >
           {code.length === 6
             ? "房间码已填好，点「加入房间」继续。"
-            : "和朋友打开同一个游戏地址，再填入对方发来的六位房间码。"}
+            : import.meta.env.MODE === "toy"
+              ? "打开同一个 TOY，输入房主发来的六位房间码。"
+              : "和朋友打开同一个游戏地址，再填入对方发来的六位房间码。"}
         </p>
         <div className="flex flex-wrap gap-2 sm:flex-nowrap">
           <input

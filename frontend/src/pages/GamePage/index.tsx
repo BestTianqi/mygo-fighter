@@ -74,12 +74,9 @@ export function GamePage({ assets }: { assets: Assets }) {
           {view.error}
         </p>
       )}
-      {import.meta.env.MODE !== "toy" &&
-        runtime &&
-        view.lobbyOpen &&
-        view.screen !== "loadingBattle" && (
-          <LanLobby runtime={runtime} view={view} assets={assets} />
-        )}
+      {runtime && view.lobbyOpen && view.screen !== "loadingBattle" && (
+        <LanLobby runtime={runtime} view={view} assets={assets} />
+      )}
       {runtime && <GameDialogs runtime={runtime} view={view} />}
     </main>
   );

@@ -73,7 +73,9 @@ export function LanLobby({
               : model.busy
                 ? model.pendingLabel
                 : room
-                  ? "所有玩家准备后自动开战。操作：WASD 移动 · J/K/L、U/I/O、H、P 技能。"
+                  ? import.meta.env.MODE === "toy"
+                    ? "所有玩家准备后自动开战。手机使用屏幕按键，电脑使用 WASD 和技能键。"
+                    : "所有玩家准备后自动开战。操作：WASD 移动 · J/K/L、U/I/O、H、P 技能。"
                   : ""}
       </p>
     </Dialog>

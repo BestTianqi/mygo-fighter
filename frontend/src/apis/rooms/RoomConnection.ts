@@ -3,6 +3,7 @@ import {
   type NetworkEvent,
   type NetworkEventBatch,
 } from "../../game/networkProtocol";
+import { roomSocket, toyClient } from "../gameServer";
 import { compactInput } from "../../game/inputCodec";
 import { CreateRoomMessage } from "./CreateRoomMessage";
 import { JoinRoomMessage } from "./JoinRoomMessage";
@@ -19,6 +20,18 @@ import type { Input } from "../../game/objects/Input";
 
 const VERSION_MISMATCH =
   "客户端与主机版本不一致，请房主重启联机服务，双方刷新页面。";
+// A shared TOY origin must not persist a private player token. Active sessions
+// still reconnect from memory even when browser storage is unavailable.
+function saveSession(session: SessionResponse | null) {
+  if (toyClient) return;
+  try {
+    if (session)
+      sessionStorage.setItem("mygo-room-v2", JSON.stringify(session));
+    else sessionStorage.removeItem("mygo-room-v2");
+  } catch {
+    // Private browsing can disable storage independently of networking.
+  }
+}
 const DIAGNOSTICS_ENABLED =
   typeof location !== "undefined" &&
   new URLSearchParams(location.search).get("diagnostics") === "1";
@@ -151,7 +164,8 @@ export class RoomConnection {
         return;
       }
       this.session = session;
-      sessionStorage.setItem("mygo-room-v2", JSON.stringify(this.session));
+      this.attempts = 0;
+      saveSession(this.session);
       this.update({ side: this.side, room: this.session.room });
       this.openSocket();
     } catch (error) {
@@ -164,6 +178,7 @@ export class RoomConnection {
   }
 
   restore(): boolean {
+    if (toyClient) return false;
     try {
       const saved = sessionStorage.getItem("mygo-room-v2");
       if (!saved) return false;
@@ -190,11 +205,13 @@ export class RoomConnection {
   private openSocket() {
     if (this.disposed || !this.session) return;
     clearTimeout(this.retry);
-    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-    const room = encodeURIComponent(this.token.slice(0, 6));
-    const socket = new WebSocket(
-      `${protocol}//${location.host}/ws?room=${room}`,
-    );
+    let socket: WebSocket;
+    try {
+      socket = new WebSocket(roomSocket(this.token.slice(0, 6)));
+    } catch {
+      this.failSocket();
+      return;
+    }
     this.socket = socket;
     this.authenticated = false;
     this.pendingEvents = [];
@@ -233,6 +250,19 @@ export class RoomConnection {
     socket.onerror = () => this.reconnect(socket);
   }
 
+  private failSocket() {
+    const token = this.token;
+    this.closeSocket();
+    this.session = null;
+    saveSession(null);
+    this.update({
+      room: null,
+      status: "error",
+      error: "无法建立实时连接，请检查网络或稍后重新加入房间。",
+    });
+    if (token) void new LeaveRoomMessage(token).send().catch(() => {});
+  }
+
   private closeSocket() {
     clearInterval(this.heartbeat);
     clearInterval(this.watchdog);
@@ -248,6 +278,15 @@ export class RoomConnection {
     error = "连接中断，对战已暂停。正在重连…",
   ) {
     if (socket !== this.socket) return;
+    if (
+      toyClient &&
+      this.attempts >= 3 &&
+      !this.prepared &&
+      !this.view.room?.playing
+    ) {
+      this.failSocket();
+      return;
+    }
     // Detach immediately: a broken Wi-Fi route may never finish the close handshake.
     this.closeSocket();
     if (!this.session || this.disposed) return;
@@ -328,7 +367,7 @@ export class RoomConnection {
         const data = packet.data as StatePacket;
         if (data.protocol !== NETWORK_PROTOCOL) {
           this.session = null;
-          sessionStorage.removeItem("mygo-room-v2");
+          saveSession(null);
           this.closeSocket();
           this.callbacks.onDisconnect();
           this.update({
@@ -364,7 +403,7 @@ export class RoomConnection {
         const { message } = packet.data as { message: string };
         if (!this.authenticated) {
           this.session = null;
-          sessionStorage.removeItem("mygo-room-v2");
+          saveSession(null);
           this.closeSocket();
           this.update({
             status: "error",
@@ -404,7 +443,7 @@ export class RoomConnection {
   async leave() {
     const token = this.token;
     this.connectId++;
-    sessionStorage.removeItem("mygo-room-v2");
+    saveSession(null);
     this.session = null;
     this.prepared = false;
     this.generation++;

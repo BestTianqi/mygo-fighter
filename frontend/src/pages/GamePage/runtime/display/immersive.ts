@@ -24,6 +24,7 @@ export async function enterImmersive(
 ) {
   try {
     if (!isImmersive()) {
+      if (document.fullscreenEnabled === false) return;
       const element = document.documentElement as WebkitElement;
       if (element.requestFullscreen)
         await element.requestFullscreen({ navigationUI: "hide" });

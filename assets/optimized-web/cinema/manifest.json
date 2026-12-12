@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "crf": 27.25,
+  "crf": 28.75,
   "entries": [
     {
       "source": "/media/077cd15c1e49705e8491.mp4",
       "mode": "film",
-      "output": "/media/caed8d5b2d26a5760d91.mp4",
-      "sha256": "caed8d5b2d26a5760d91f163c7fa613b660da340432d417b1f7cc8e3dd59d79e",
-      "bytes": 112229,
+      "output": "/media/e26443e9cd92588dcca7.mp4",
+      "sha256": "e26443e9cd92588dcca741f36ff8757eb1effee7d9eca3c85e202e0288e3fb31",
+      "bytes": 95317,
       "masterSha256": "f0ea8fb7601e22977eff7f9910e0649595423e15a2d421e5f3d1c124160887a4",
       "durationMs": 2125,
       "segments": [
@@ -29,9 +29,9 @@
     {
       "source": "/media/0d0eb78d5f4149bdffa2.mp4",
       "mode": "film",
-      "output": "/media/382c560d9690b0ee4e4b.mp4",
-      "sha256": "382c560d9690b0ee4e4b1d512836609ac156d07747e89d6d02dbbdaafa4f3189",
-      "bytes": 242772,
+      "output": "/media/4d4f4f3189d518549633.mp4",
+      "sha256": "4d4f4f3189d5185496337f70d710c8b04de4d8758a5081c891d6f5f1c12460d1",
+      "bytes": 203086,
       "masterSha256": "3b8d9e4e2c662486c6e7b444c7904cbbc1cf07e133790ca21e766a96ad4eb425",
       "durationMs": 2350,
       "segments": [
@@ -53,9 +53,9 @@
     {
       "source": "/media/16240218817676e4e18c.mp4",
       "mode": "film",
-      "output": "/media/2cc565503692dc14858b.mp4",
-      "sha256": "2cc565503692dc14858b987ecf1aef2b6b042593834e3ccab0319b86e3a90875",
-      "bytes": 281988,
+      "output": "/media/12043a9f83f10ce2bf55.mp4",
+      "sha256": "12043a9f83f10ce2bf55259e5d5c4156a6ebf8df6293d1de9e62a134ef42d95f",
+      "bytes": 239317,
       "masterSha256": "68729763ee461612ceebfa85eb5e470a24774ef669bf30f84419b79a5e6d549a",
       "durationMs": 5000,
       "segments": [
@@ -77,9 +77,9 @@
     {
       "source": "/media/19240b90a35326578ccc.mp4",
       "mode": "film",
-      "output": "/media/c805f2247af628abda53.mp4",
-      "sha256": "c805f2247af628abda53e161b9b1914b14d98058b4dd89f81fa8df8f13b50306",
-      "bytes": 230890,
+      "output": "/media/60c23a7b6a105068dd8d.mp4",
+      "sha256": "60c23a7b6a105068dd8d2fac7dbfc7a122696dc780b13a4a087e7c72120e114c",
+      "bytes": 194497,
       "masterSha256": "a9bc6858d93dc86671f1f83b2b97c97051f141f7a7be060d6d8f4c3819f5a67b",
       "durationMs": 2780,
       "segments": [
@@ -105,9 +105,9 @@
     {
       "source": "/media/2b0fa261b47d35446e7d.mp4",
       "mode": "film",
-      "output": "/media/4d8ed459c4412dc9f80b.mp4",
-      "sha256": "4d8ed459c4412dc9f80b6a3c858a1d6fbda909a247a197453c212ac9785daf38",
-      "bytes": 1263360,
+      "output": "/media/4def21954e1670c40f1b.mp4",
+      "sha256": "4def21954e1670c40f1b6055342b618c5777a74bccaa6724fb1901f3971deb96",
+      "bytes": 1096907,
       "masterSha256": "6f724c12a412b456a9e7bd23b7527716c15cdf1c748f23ac8fab61807b58fd1b",
       "durationMs": 8460,
       "segments": [
@@ -133,9 +133,9 @@
     {
       "source": "/media/44f1d807c456334de53a.mp4",
       "mode": "film",
-      "output": "/media/4841787eff0e088ca59c.mp4",
-      "sha256": "4841787eff0e088ca59c7702a0edc2b2adef423ff773d32c609629fbdd02442d",
-      "bytes": 657823,
+      "output": "/media/dc41aa21ec2f3f4537c7.mp4",
+      "sha256": "dc41aa21ec2f3f4537c762736918bf5ce48afdfb95384504c3d0cbc6ad92bc09",
+      "bytes": 551280,
       "masterSha256": "ebdd1a1a7e9846b0e9d107a4aa995ec1366d4b9fe80578982c3b949639e5ae77",
       "durationMs": 6200,
       "segments": [
@@ -169,9 +169,9 @@
     {
       "source": "/media/5fd9f00beffaf38cfb58.mp4",
       "mode": "film",
-      "output": "/media/1dd3534c8dd6c61f3e8c.mp4",
-      "sha256": "1dd3534c8dd6c61f3e8cb490b19209bd5992df6cd77022d4602dd37ab8137728",
-      "bytes": 111926,
+      "output": "/media/28e48576a84d0734fd68.mp4",
+      "sha256": "28e48576a84d0734fd68dd16c087ad76d2304c87bb21ce53ade84764bdd63a11",
+      "bytes": 92294,
       "masterSha256": "f7d462364a7050d08d371eaaa18578b22fa63ff11793e5b95586113ba5bbce33",
       "durationMs": 2400,
       "segments": [
@@ -210,9 +210,9 @@
     {
       "source": "/media/68ec997a80f1a7d3ec14.mp4",
       "mode": "film",
-      "output": "/media/4feceb7794c1edac2b81.mp4",
-      "sha256": "4feceb7794c1edac2b811e22cf070cc96b00ecb789b12d210f3c7066acb741d7",
-      "bytes": 80316,
+      "output": "/media/331815c62e104dedf925.mp4",
+      "sha256": "331815c62e104dedf925644f3ab2391dc5054c5b9f788566feeeec800a2b5f24",
+      "bytes": 69687,
       "masterSha256": "487b4c69115b0e7d828a646a2a7a5ef481a3f4a22e8a60245ab5bed57fff47d5",
       "durationMs": 900,
       "segments": [
@@ -242,9 +242,9 @@
     {
       "source": "/media/6e5bbd6e9c06dd80bfc6.mp4",
       "mode": "film",
-      "output": "/media/143e8283b0d5ce3eade6.mp4",
-      "sha256": "143e8283b0d5ce3eade681ec8389e2c25adfa8d630e2ce5d6eda560ad074ab70",
-      "bytes": 488076,
+      "output": "/media/d5cafbeb3c5258ac5d50.mp4",
+      "sha256": "d5cafbeb3c5258ac5d50312f3b92cc9028b421750a89b581ab6553aa51e72624",
+      "bytes": 398874,
       "masterSha256": "967978953a795022ef8f0626743c455ac0246e533ed5a2ea83161d00eceb36d3",
       "durationMs": 7400,
       "segments": [
@@ -283,9 +283,9 @@
     {
       "source": "/media/72f667aaa2655cb80244.mp4",
       "mode": "film",
-      "output": "/media/cc19490869d7bfd775cb.mp4",
-      "sha256": "cc19490869d7bfd775cb235b4d8375870b7e760d1c40d48124032b269668ddba",
-      "bytes": 41911,
+      "output": "/media/f543e6acd475d22068b3.mp4",
+      "sha256": "f543e6acd475d22068b385933f6d75fe4692e7796f4b58a9e5a92f119305ad49",
+      "bytes": 33879,
       "masterSha256": "2554de0e4f0676c00f86c2168c7f660ea026ab1f4ebc10b611becd7bfbdc5050",
       "durationMs": 1625,
       "segments": [
@@ -307,9 +307,9 @@
     {
       "source": "/media/74881c2943f433fc6907.mp4",
       "mode": "film",
-      "output": "/media/ee147e9f4eb588fd3929.mp4",
-      "sha256": "ee147e9f4eb588fd39299c8a6aba81b77116987473394f6a476c206325357fd2",
-      "bytes": 323756,
+      "output": "/media/bceddcf71d2da783689c.mp4",
+      "sha256": "bceddcf71d2da783689cf65b4329e8393a06429f1252d65eb7ce0f8ff21fdcaa",
+      "bytes": 276439,
       "masterSha256": "238728888014d04ecc9f736dd426ce1817b05e52fe386ee6333cf51593cbd499",
       "durationMs": 2600,
       "segments": [
@@ -331,9 +331,9 @@
     {
       "source": "/media/767823d7398a35a2ae73.mp4",
       "mode": "film",
-      "output": "/media/56371f859fe02865d029.mp4",
-      "sha256": "56371f859fe02865d0293042c65fb4a14da327389d8822c50d9a7c96a989778b",
-      "bytes": 646044,
+      "output": "/media/e07db04fad02750eb400.mp4",
+      "sha256": "e07db04fad02750eb400e05e7a29aed1ad94034bd64a0da6fad0aad258dfca09",
+      "bytes": 547000,
       "masterSha256": "a73fa7ace2744ab9742c004d67afe2b9fe0f64586cac23cf2c4a9949e143b571",
       "durationMs": 6000,
       "segments": [
@@ -355,9 +355,9 @@
     {
       "source": "/media/7dc3afcd77814b7661a3.mp4",
       "mode": "film",
-      "output": "/media/2ee45018082edecc44e8.mp4",
-      "sha256": "2ee45018082edecc44e8b61557237d8c49bd7906b9bc67baf7f0c1d67208e8d5",
-      "bytes": 116437,
+      "output": "/media/31e78c4ef7cfd40d52ba.mp4",
+      "sha256": "31e78c4ef7cfd40d52badcf47fbeb4279dc2c64c26ec154973f91de52ad51000",
+      "bytes": 92880,
       "masterSha256": "0e7cbd9f685d04d9868c28d192a027e6532c1b3d4e4ee6ace0de84943e41a1d7",
       "durationMs": 2901,
       "segments": [
@@ -379,9 +379,9 @@
     {
       "source": "/media/8cebb200e5b3aeeb8af9.mp4",
       "mode": "film",
-      "output": "/media/64ae11bc6e6cd1ca6b92.mp4",
-      "sha256": "64ae11bc6e6cd1ca6b92adc877304cce3b5907cebe13f358224d35b7c97be35e",
-      "bytes": 179477,
+      "output": "/media/0029533ec617a5856773.mp4",
+      "sha256": "0029533ec617a58567739728e2cd517e00785e303ee5116cf66d53a7da8e81a5",
+      "bytes": 152023,
       "masterSha256": "5683c9e032d81777638152cf46196a74e83b9582a81646750e3f42feaa3a8867",
       "durationMs": 3625,
       "segments": [
@@ -403,9 +403,9 @@
     {
       "source": "/media/901f58707a01462275b5.mp4",
       "mode": "film",
-      "output": "/media/66d366016d1edc49e7fb.mp4",
-      "sha256": "66d366016d1edc49e7fbfba1b2f16f4cf1bebf32296a29dca62eb05f83fcbba6",
-      "bytes": 175208,
+      "output": "/media/e7638a3e7fbc9da34636.mp4",
+      "sha256": "e7638a3e7fbc9da34636775378e5f31d1a15a468c2dade57ffff772f3ca838e4",
+      "bytes": 146892,
       "masterSha256": "7ac0b17a80c1f5e33afc21237dc0ada2ab25f8b5d9b9dfb810afd1f77b5590a6",
       "durationMs": 3450,
       "segments": [
@@ -440,9 +440,9 @@
     {
       "source": "/media/9c4b82565c6a0834d097.mp4",
       "mode": "film",
-      "output": "/media/410cc8adfc47e43ab659.mp4",
-      "sha256": "410cc8adfc47e43ab659361a677894de0ef38d37fb98b8f8c2c59e59982d44cf",
-      "bytes": 96667,
+      "output": "/media/a953df12215f357533e8.mp4",
+      "sha256": "a953df12215f357533e8a267dc8f35246b897f124f32435e0d81c1d9157d583b",
+      "bytes": 80096,
       "masterSha256": "9f5f5b559bfe78ab95dcd85023f16b9441aa8a5f74f0029d53a3a2b1f6846d73",
       "durationMs": 3800,
       "segments": [
@@ -464,9 +464,9 @@
     {
       "source": "/media/9ec74380f0f9dacec57b.mp4",
       "mode": "film",
-      "output": "/media/ae3e71ee401dc489e3d8.mp4",
-      "sha256": "ae3e71ee401dc489e3d8216ae3801d118f1707c9824df03d2ff204b17f51a09c",
-      "bytes": 349604,
+      "output": "/media/ebccaae01320ed46f05f.mp4",
+      "sha256": "ebccaae01320ed46f05f4123c3d7e5db9ed038a7da4bd6cfd73363717c2b6749",
+      "bytes": 289672,
       "masterSha256": "804ab3e2e7f154965112ba9fb732d6b90e13ce65cc2b92d5fee90de433be8204",
       "durationMs": 8100,
       "segments": [
@@ -492,9 +492,9 @@
     {
       "source": "/media/d92773e7d298b85ea052.mp4",
       "mode": "film",
-      "output": "/media/24445e1cc23a18944dee.mp4",
-      "sha256": "24445e1cc23a18944deed4c541cb561fe5409b84dd5b1f1f9ade78ea10905c57",
-      "bytes": 83603,
+      "output": "/media/834e4a58d53452e129b2.mp4",
+      "sha256": "834e4a58d53452e129b2267ffc8cfb5772b737ea0f7f5390562242cec9d53c84",
+      "bytes": 64171,
       "masterSha256": "7ccd532d8c26ba558b4120432710d5bc1d2c91653b2d474dbc6eb9b36cbd54fa",
       "durationMs": 3750,
       "segments": [
@@ -524,9 +524,9 @@
     {
       "source": "/media/e0983e6d012259865af1.mp4",
       "mode": "film",
-      "output": "/media/168b31aa1bfb29b8083a.mp4",
-      "sha256": "168b31aa1bfb29b8083ae85fdeb75f7a51244ce4f23e086cac276d773769e750",
-      "bytes": 161882,
+      "output": "/media/e927f6e842a97717d561.mp4",
+      "sha256": "e927f6e842a97717d561d2086f12ecffb0919e83e3a54f3b6162430661e1d586",
+      "bytes": 136161,
       "masterSha256": "01d1dab7cee0c76a85e1c01a4939b31bf59345b85d552841f80477060a096eea",
       "durationMs": 3600,
       "segments": [
@@ -548,9 +548,9 @@
     {
       "source": "/media/e7ee6ca62f9bfe2104ab.mp4",
       "mode": "film",
-      "output": "/media/9b5fd34a13bc7e03efe3.mp4",
-      "sha256": "9b5fd34a13bc7e03efe3e880af6ca559da3ffb2c506dc25d84cc081a7d7fbf2a",
-      "bytes": 274978,
+      "output": "/media/c70973c92a5929db52db.mp4",
+      "sha256": "c70973c92a5929db52dbe7f570b74b7d70dcf26f37cd53b6ba95763eba54f46a",
+      "bytes": 225785,
       "masterSha256": "6ab5c7f9b918638a785283a6216638b6c7fad006b7c94b55054b65f830987295",
       "durationMs": 5830,
       "segments": [
@@ -593,9 +593,9 @@
     {
       "source": "/media/ed3896010d7cdf4658a1.mp4",
       "mode": "film",
-      "output": "/media/4d706988f519307b2feb.mp4",
-      "sha256": "4d706988f519307b2feb76447b217cf4f084fa77c494c76844c2416209ffb347",
-      "bytes": 143653,
+      "output": "/media/5e002c6814c010a97343.mp4",
+      "sha256": "5e002c6814c010a973431e2a0f641b46956de61f965322766c76489dcbb90867",
+      "bytes": 121393,
       "masterSha256": "3e5c7f2a3b648932d7166f1998cf9c5e228195335e3bf7dfc6e5a96ff851f8f9",
       "durationMs": 3875,
       "segments": [
@@ -634,9 +634,9 @@
     {
       "source": "/media/f3d535b99762fe9ba77b.mp4",
       "mode": "film",
-      "output": "/media/86d47e72402b95ef46e3.mp4",
-      "sha256": "86d47e72402b95ef46e36c5e36c7fe1db92097a6ef73620c4d38a27eacd31096",
-      "bytes": 128367,
+      "output": "/media/2b5837b8c4763824a89c.mp4",
+      "sha256": "2b5837b8c4763824a89c451ec3e0ca0eb19e6e62c242b780fb72855919861f9f",
+      "bytes": 101894,
       "masterSha256": "13851d4c0c8039e432937ceb7696473fda796abbccde129c91f4d9ec1a86a6f4",
       "durationMs": 3430,
       "segments": [

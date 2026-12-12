@@ -1,5 +1,3 @@
-export const publicServerURL = "https://mygo-123-57-149-254.sslip.io/";
-
 export const launchOptions = new URLSearchParams(location.search);
 
 export const invitedRoom = /^[A-F\d]{6}$/i.test(launchOptions.get("room") ?? "")

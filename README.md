@@ -12,7 +12,7 @@
 
 ## Bilibili TOY 和双版本打包
 
-运行 `npm run build:toy` 在 `output/bilibili-toy/` 生成可直接上传的奥义版和无奥义版 ZIP。运行 `npm run build:editions` 另行生成带源码和局域网功能的项目包。两种构建都检查 50 MB 上限，详见[发布双版本](docs/editions.md)。
+运行 `npm run build:toy` 在 `output/bilibili-toy/` 生成可直接上传的奥义版和无奥义版 ZIP。运行 `npm run build:editions` 另行生成带源码和局域网功能的项目包。两种构建都检查 50 MB 上限，详见[发布双版本](docs/editions.md)。TOY 支持内嵌房间码联机，发布前请按 [TOY 联机部署](docs/toy-online.md) 配置平台权限和游戏服务器。
 
 ## 运行
 

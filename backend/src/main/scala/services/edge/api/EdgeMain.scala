@@ -9,7 +9,7 @@ import org.http4s.ember.server.EmberServerBuilder
 import org.http4s.implicits.*
 import org.http4s.server.websocket.WebSocketBuilder2
 import services.edge.objects.{EdgeConfig, EdgeConnection}
-import services.edge.routes.{EdgeApiRoutes, EdgeHealthRoute, EdgeSocketRoutes}
+import services.edge.routes.{EdgeApiRoutes, EdgeHealthRoute, EdgeSocketRoutes, ToyAccess}
 import services.edge.utils.{InstanceClient, SocketProxy}
 import services.system.routes.StaticRoutes
 
@@ -55,7 +55,7 @@ object EdgeMain:
         EdgeApiRoutes.routes(connection, client) <+>
         EdgeSocketRoutes.routes(connection, client, sockets, builder) <+>
         StaticRoutes.routes(config.webRoot)
-    connection.admission.wrap(routes.orNotFound)
+    ToyAccess.wrap(config.toyOrigins, connection.admission.wrap(routes.orNotFound))
 
   private def startupLine(config: EdgeConfig): String =
     val lobby = config.lobbyUrl.fold("no lobby")(url => s"lobby $url")

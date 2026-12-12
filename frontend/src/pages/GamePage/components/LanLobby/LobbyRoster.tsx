@@ -38,7 +38,6 @@ export function LobbyRoster({
 }) {
   const {
     room,
-    preview,
     teamSize,
     draft,
     side,
@@ -59,6 +58,8 @@ export function LobbyRoster({
     chooseTeam,
   } = model;
   if (!room) return null;
+  const selected = draft ? candidate : (team[activeSlot] ?? team.at(-1) ?? null);
+  const preview = selected ?? model.preview;
   return (
     <FighterSelect
       assets={assets}
@@ -130,9 +131,7 @@ export function LobbyRoster({
       <RosterGrid
         assets={assets}
         preview={preview}
-        onPreview={(id) => {
-          if (candidate === null) setPreview(id);
-        }}
+        onPreview={selected === null ? setPreview : undefined}
         teams={room.players.map((player) => player?.team ?? [])}
         bans={draft?.bans}
         disabled={

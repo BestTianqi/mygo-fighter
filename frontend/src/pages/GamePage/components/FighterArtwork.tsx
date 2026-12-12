@@ -22,9 +22,15 @@ export function FighterArtwork({
   ultimate?: boolean;
 }) {
   const id = fighter.character;
+  const form = fighter.stageForm
+    ? "stage"
+    : fighter.penguin
+      ? "penguin"
+      : "normal";
+  const preview = !result ? assets.previewCloseups?.[id]?.[form] : undefined;
   const src = result
     ? finishArtFor(assets, fighter, ultimate)
-    : showcaseArtFor(assets, fighter);
+    : (preview?.src ?? showcaseArtFor(assets, fighter));
   const dragon = id === 0 && result && ultimate && !!assets.ultimateFinishes;
   const soyo = id === 1 && result;
   const close = (id === 0 && !dragon) || soyo || (id === 2 && !fighter.penguin);
@@ -36,8 +42,8 @@ export function FighterArtwork({
   return (
     <span
       className="fighter-art"
-      data-closeup={close}
-      style={{ "--focus": focus } as CSSProperties}
+      data-closeup={!!preview || close}
+      style={{ "--focus": preview?.focus ?? focus } as CSSProperties}
     >
       <img key={src} src={src} alt="" draggable={false} />
     </span>

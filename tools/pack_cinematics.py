@@ -55,7 +55,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, default=ROOT / 'output/hd63')
     parser.add_argument('--height', type=int, choices=[720, 1080], default=1080)
-    parser.add_argument('--crf', type=float, default=27.25)
+    parser.add_argument('--crf', type=float, default=28.75)
     parser.add_argument('--preview', action='store_true', help='Treat pending matches as art')
     args = parser.parse_args()
     metadata = json.loads((args.input/'manifest.json').read_text('utf8'))['clips']

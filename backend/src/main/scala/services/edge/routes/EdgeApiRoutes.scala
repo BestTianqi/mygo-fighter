@@ -12,7 +12,6 @@ import org.http4s.{Header, HttpRoutes, Request, Response, Status}
 import org.typelevel.ci.CIString
 import services.edge.objects.EdgeConnection
 import services.edge.utils.{InstanceClient, UpstreamResponse}
-import services.system.routes.OriginCheck
 
 /** Public `/api/{name}` entry. The edge owns no room state: it places new rooms through the lobby,
   * resolves the owning rooms instance and forwards the original payload unchanged, so the rooms
@@ -27,12 +26,10 @@ object EdgeApiRoutes:
 
   private[edge] def routes(connection: EdgeConnection, client: InstanceClient): HttpRoutes[IO] =
     HttpRoutes.of[IO] { case request @ POST -> Root / "api" / name =>
-      if !OriginCheck.sameOrigin(request) then Forbidden(Json.obj("error" -> "请从联机服务页面进入".asJson))
-      else
-        readBody(request).flatMap {
-          case None       => PayloadTooLarge()
-          case Some(body) => dispatch(connection, client, name, body)
-        }
+      readBody(request).flatMap {
+        case None       => PayloadTooLarge()
+        case Some(body) => dispatch(connection, client, name, body)
+      }
     }
 
   private def dispatch(

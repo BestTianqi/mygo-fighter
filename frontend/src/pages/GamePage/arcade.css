@@ -432,6 +432,22 @@
   top: 50%;
   translate: 0 -50%;
 }
+/* Leave the lower part of tall cards for names and controls, so both eyes
+   remain visible even for a very tight 16:9 shot. */
+@media (min-width: 851px) {
+  .fighter-select[data-sides="2"] .wing-image {
+    container-type: size;
+  }
+  .fighter-select[data-sides="2"] .fighter-art[data-closeup="true"] {
+    height: min(100%, max(73cqh, 100cqw));
+    mask-image: linear-gradient(black 74%, transparent);
+  }
+  .online-match-header + .fighter-select[data-sides="2"] .fighter-wing {
+    position: sticky;
+    top: 0;
+    min-height: clamp(290px, calc(100dvh - 25rem), 645px);
+  }
+}
 .wing-image .fighter-art::after {
   content: "";
   position: absolute;

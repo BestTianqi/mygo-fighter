@@ -11,6 +11,7 @@
     "character:read": "node scripts/character.mjs read",
     "character:check": "node scripts/character.mjs read --strict",
     "dev": "npm run dev --workspace frontend",
+    "package:toy-server": "npm run build && npm run stage && python tools/package_toy_update.py",
     "build:toy": "node scripts/build-frontend.mjs --mode toy && node scripts/package-toy.mjs",
     "build:editions": "npm run build && node scripts/package-editions.mjs && npm run check:editions",
     "check:editions": "node scripts/check-editions.mjs",

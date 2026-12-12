@@ -61,6 +61,60 @@ function assertCheck(name, condition, detail) {
     throw new Error(`${name}${detail ? `: ${detail}` : ""}`);
 }
 
+const toyOrigin = "https://www.bilibilitoy.com";
+
+async function checkToyAccess() {
+  const preflight = {
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers": "content-type",
+  };
+  const json = { "Content-Type": "application/json" };
+  const cases = [
+    ["allowed preflight", toyOrigin, "OPTIONS", preflight, 204],
+    ["opaque origin", "null", "OPTIONS", preflight, 403],
+    ["origin suffix", toyOrigin + ".invalid", "OPTIONS", preflight, 403],
+    [
+      "unsupported method",
+      toyOrigin,
+      "OPTIONS",
+      { ...preflight, "Access-Control-Request-Method": "DELETE" },
+      403,
+    ],
+    [
+      "unsupported header",
+      toyOrigin,
+      "OPTIONS",
+      { ...preflight, "Access-Control-Request-Headers": "authorization" },
+      403,
+    ],
+    ["readable validation error", toyOrigin, "POST", json, 400],
+    ["untrusted API", "https://other.invalid", "POST", json, 403],
+    ["non JSON", toyOrigin, "POST", { "Content-Type": "text/plain" }, 415],
+    ["allowed socket origin, missing room", toyOrigin, "GET", {}, 400],
+    ["untrusted socket origin", "https://other.invalid", "GET", {}, 403],
+  ];
+  for (const [label, origin, method, headers, expected] of cases) {
+    const url = BASE_URL + (method === "GET" ? "/ws" : "/api/joinroom");
+    const response = await fetch(url, {
+      method,
+      headers: { Origin: origin, ...headers },
+      body: method === "POST" ? "{}" : undefined,
+      signal: AbortSignal.timeout(5000),
+    });
+    await response.text();
+    const readable = method !== "GET" && [204, 400].includes(expected);
+    assertCheck(
+      "TOY " + label,
+      response.status === expected &&
+        response.headers.get("access-control-allow-origin") ===
+          (readable ? toyOrigin : null) &&
+        !response.headers.has("access-control-allow-credentials") &&
+        (!readable || response.headers.get("vary")?.includes("Origin")),
+      "HTTP " + response.status,
+    );
+  }
+}
+
 async function postAPI(name, body) {
   const response = await fetch(`${BASE_URL}/api/${name}`, {
     method: "POST",
@@ -431,6 +485,7 @@ try {
     heartbeatIntervalMs: 250,
   });
   for (const { role, port, env } of environments) {
+    if (role === "edge") env.TOY_ORIGINS = toyOrigin;
     const logPath = path.join(LOG_DIRECTORY, `${role}.log`);
     const descriptor = openSync(logPath, "w");
     logDescriptors.push(descriptor);
@@ -481,6 +536,7 @@ try {
     },
   );
   assertCheck("edge health", true, "app=mygo-scala");
+  await checkToyAccess();
   await waitForJson(
     `http://127.0.0.1:${LOBBY_PORT}/internal/health`,
     (body) => Number(body?.instances) >= 1,

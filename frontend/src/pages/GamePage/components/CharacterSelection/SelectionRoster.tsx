@@ -25,8 +25,14 @@ export function SelectionRoster({
   >;
   assets: Assets;
 }) {
-  const { selection, preview, error, complete, brawl, labels, setPreview } =
-    model;
+  const { selection, error, complete, brawl, labels, setPreview } = model;
+  const [side, slot] = selection.active;
+  const selected = selection.rules.banCount
+    ? null
+    : selection.teams[side][slot];
+  const preview = selected ?? model.preview;
+  // Advancing to the next empty slot must not turn the last pick into a hover preview.
+  const pinned = selected !== null || selection.teams[side].includes(preview);
   const picked = selection.teams.flat().filter((id) => id !== null).length;
   const total = selection.teams.flat().length;
   const status = complete
@@ -91,7 +97,7 @@ export function SelectionRoster({
       <RosterGrid
         assets={assets}
         preview={preview}
-        onPreview={setPreview}
+        onPreview={pinned ? undefined : setPreview}
         teams={selection.teams}
         bans={selection.bans}
         disabled={selection.rules.banCount > 0 && complete}

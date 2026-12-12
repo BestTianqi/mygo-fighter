@@ -16,6 +16,37 @@ export function OnlineGuide({
   lobbyOpen: boolean;
 }) {
   const [host, setHost] = useState(true);
+  if (import.meta.env.MODE === "toy")
+    return (
+      <Dialog title="联机教程" onClose={onClose}>
+        <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-ivory">
+          <li>
+            每个人用自己的设备打开这个
+            TOY，在主菜单点「联机对战」。可以使用不同网络。
+          </li>
+          <li>
+            一人点「创建房间」，选好对战模式，把六位房间码发给朋友。其他人填入房间码，点「加入房间」。
+          </li>
+          <li>
+            首次推荐
+            1v1。车轮战按顺序选满队伍，三人混战需要三人到齐。开启禁用角色时，按提示轮流禁用和选人。
+          </li>
+          <li>
+            所有人点「准备开战」，加载完成后自动开打。对战时保持页面打开，短暂断线会自动重连。
+          </li>
+        </ol>
+        <p className="mt-4 text-xs leading-5 text-muted">
+          找不到房间时，请核对房间码，并确认房主仍在房间内。刷新或关闭页面会退出当前连接。
+        </p>
+        <Button
+          primary
+          className="mt-5 w-full"
+          onClick={lobbyOpen ? onClose : onLobby}
+        >
+          {lobbyOpen ? "返回联机大厅" : "打开联机大厅"}
+        </Button>
+      </Dialog>
+    );
   const pages = import.meta.env.MODE === "pages";
   return (
     <Dialog title="联机教程" onClose={onClose}>

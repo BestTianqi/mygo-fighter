@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "character": 2,
+      "form": "penguin",
+      "output": "/media/0053df09949c5657a499.webp",
+      "sha256": "0053df09949c5657a4991082af1a98a18d275f0f372567e505ab48706a3511b6",
+      "bytes": 59772,
+      "focus": 0.53,
+      "source": "assets/reference/tomori-penguin-reference.gif",
+      "frame": 1
+    },
+    {
+      "character": 3,
+      "form": "normal",
+      "output": "/media/b597711c075ccd0917c8.webp",
+      "sha256": "b597711c075ccd0917c88912df255c0530aff67dfb36c13abef4791f1a2d6a9d",
+      "bytes": 53316,
+      "focus": 0.44,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 12000
+    },
+    {
+      "character": 4,
+      "form": "normal",
+      "output": "/media/fa8bbeebb65348374237.webp",
+      "sha256": "fa8bbeebb65348374237d213363a9c99beb61ca8fa4eedbf782d0c649d145350",
+      "bytes": 55092,
+      "focus": 0.5,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 3375
+    },
+    {
+      "character": 5,
+      "form": "normal",
+      "output": "/media/3b475c73608d2bb63a27.webp",
+      "sha256": "3b475c73608d2bb63a278c09d7cd6aae0592dceeede3b4045214780dd7baeabf",
+      "bytes": 43136,
+      "focus": 0.52,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 14250
+    },
+    {
+      "character": 6,
+      "form": "normal",
+      "output": "/media/8b05391f15140aa6e036.webp",
+      "sha256": "8b05391f15140aa6e0364889869dba433f158cc2fdcf409f176d0f1fb763433c",
+      "bytes": 59092,
+      "focus": 0.5,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 12 (1080p) [ABCC0641].mkv",
+      "frame": 31500
+    },
+    {
+      "character": 7,
+      "form": "normal",
+      "output": "/media/5bd87a38ff61d5e3016d.webp",
+      "sha256": "5bd87a38ff61d5e3016d9c6f7068abbba119b7ed63a3c4cf70b79bbaf23fb43c",
+      "bytes": 49206,
+      "focus": 0.51,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+      "frame": 29000
+    },
+    {
+      "character": 8,
+      "form": "normal",
+      "output": "/media/c9e4532216909608b723.webp",
+      "sha256": "c9e4532216909608b72308f53b12ac975b9b75b796d18eac616a40490e41d352",
+      "bytes": 30902,
+      "focus": 0.55,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+      "frame": 13125
+    },
+    {
+      "character": 9,
+      "form": "normal",
+      "output": "/media/f13c4b3fcd0230280f10.webp",
+      "sha256": "f13c4b3fcd0230280f10d12edb73de9679390c09a5628f34e6d76e84744df56c",
+      "bytes": 47212,
+      "focus": 0.5,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+      "frame": 24000
+    },
+    {
+      "character": 10,
+      "form": "normal",
+      "output": "/media/d47e0afd7a47cb82fb05.webp",
+      "sha256": "d47e0afd7a47cb82fb05dae15eac1c9c112d86f6f427016a60d20a2c9e555dfb",
+      "bytes": 42650,
+      "focus": 0.51,
+      "source": "assets/meme-media/recordings/arale-p.mp4",
+      "frame": 40
+    },
+    {
+      "character": 11,
+      "form": "normal",
+      "output": "/media/d38a62042abbb72ef69b.webp",
+      "sha256": "d38a62042abbb72ef69b9a4029a4854cf974a3161c060b9048db84f3ecf07154",
+      "bytes": 25422,
+      "focus": 0.52,
+      "source": "assets/meme-media/selected-ultimate-backgrounds/ritsu-super.mp4",
+      "frame": 57
+    },
+    {
+      "character": 12,
+      "form": "normal",
+      "output": "/media/efdb9eeae1520e973a39.webp",
+      "sha256": "efdb9eeae1520e973a398eb2df70e74178dcb9072dcbf509aa60bf7c97e858bd",
+      "bytes": 43960,
+      "focus": 0.5,
+      "source": "frontend/public/media/2ed3ff2452b9a3e7cc26.mp4",
+      "frame": 54
+    },
+    {
+      "character": 13,
+      "form": "normal",
+      "output": "/media/c4b321fbeef468c5780f.webp",
+      "sha256": "c4b321fbeef468c5780fbf777fc1aa7f8d76d818d6046c075fa68f5827d2a327",
+      "bytes": 60372,
+      "focus": 0.5,
+      "source": "assets/meme-media/selected-ultimate-backgrounds/yuno-super.mp4",
+      "frame": 24
+    },
+    {
+      "character": 14,
+      "form": "normal",
+      "output": "/media/682da71d95a0caf1bff7.webp",
+      "sha256": "682da71d95a0caf1bff771c5b5ee87c7a8e66f62db66d70551e5e0304c7afb45",
+      "bytes": 43494,
+      "focus": 0.5,
+      "source": "assets/meme-media/mewtype-super-scenes/nonoka-super-immediate.mp4",
+      "frame": 98
+    },
+    {
+      "character": 15,
+      "form": "normal",
+      "output": "/media/1fa719b52cb7518a5c92.webp",
+      "sha256": "1fa719b52cb7518a5c92e8fa632af1dbf9c92beb7abb81b6686109929e67d569",
+      "bytes": 35050,
+      "focus": 0.5,
+      "source": "assets/meme-media/viola-story/viola-ignition-cutin.mp4",
+      "frame": 71
+    },
+    {
+      "character": 5,
+      "form": "stage",
+      "output": "/media/3c36972f4d5f887b7525.webp",
+      "sha256": "3c36972f4d5f887b752544509c67a342967625dd27d89565bdcdd42a14b04ad0",
+      "bytes": 32866,
+      "focus": 0.5,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 13 (1080p) [05B83F4C].mkv",
+      "frame": 32500
+    },
+    {
+      "character": 6,
+      "form": "stage",
+      "output": "/media/0a76b0203257dcc2b8f3.webp",
+      "sha256": "0a76b0203257dcc2b8f321daf053be707cb9778042170dd71131b28913d93f36",
+      "bytes": 44024,
+      "focus": 0.5,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 13 (1080p) [05B83F4C].mkv",
+      "frame": 29625
+    },
+    {
+      "character": 7,
+      "form": "stage",
+      "output": "/media/119f2dd1107e98707b6e.webp",
+      "sha256": "119f2dd1107e98707b6e82e64939edb7e767fa4d5853443d7d886dd18cc8d6e4",
+      "bytes": 47758,
+      "focus": 0.46,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 13 (1080p) [05B83F4C].mkv",
+      "frame": 30750
+    },
+    {
+      "character": 8,
+      "form": "stage",
+      "output": "/media/71cfe399edf12cc487db.webp",
+      "sha256": "71cfe399edf12cc487db68c70dbf1814cc35767ea8973eaf9a46caf3e2b62557",
+      "bytes": 53366,
+      "focus": 0.61,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 03 (1080p) [B2314323].mkv",
+      "frame": 30505
+    },
+    {
+      "character": 9,
+      "form": "stage",
+      "output": "/media/0dd9f0a394053317832b.webp",
+      "sha256": "0dd9f0a394053317832b8307a6d30f8ea88874e9b0b84b1cb56e115fe825eeb7",
+      "bytes": 38674,
+      "focus": 0.5,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 13 (1080p) [05B83F4C].mkv",
+      "frame": 36375
+    }
+  ]
+}
