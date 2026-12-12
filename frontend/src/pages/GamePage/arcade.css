@@ -16,16 +16,20 @@
   font-family: var(--fight-ui);
 }
 .fight-hub {
-  --key: #ff7835;
+  --key: #ff793c;
+  --gutter: max(env(safe-area-inset-left), clamp(1.25rem, 4.6vw, 6rem));
+  --glow: color-mix(in srgb, var(--key) 16%, transparent);
+  font-synthesis: none;
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template: auto 1fr auto / minmax(300px, 39%) 1fr;
+  grid-template: auto 1fr auto / minmax(260px, 36%) 1fr;
   min-height: 100svh;
   color: var(--fight-paper);
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 6% 30%, #402832 0, transparent 44%), #16151b;
+    linear-gradient(115deg, transparent 25%, var(--glow) 25%, transparent 32%),
+    radial-gradient(ellipse at 19% 22%, var(--glow), transparent 44%), #111117;
 }
 .fight-hub[data-band="1"] {
   --key: #ff658e;
@@ -46,7 +50,9 @@
 }
 .fight-poster {
   position: absolute;
-  inset: 0 0 0 27%;
+  inset: 0 0 0 25%;
+  max-height: 60vw;
+  margin-block: auto;
   z-index: -1;
   overflow: hidden;
   clip-path: polygon(
@@ -69,18 +75,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 52% 38%;
+  object-position: 52% 18%;
 }
 .fight-poster::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #14101799, transparent 26%),
+    linear-gradient(90deg, #100e14c2, transparent 26%),
     linear-gradient(
       0deg,
       #0a090fe8,
-      transparent 30%,
+      transparent 36%,
       transparent 84%,
       #0c0a0d6b
     );
@@ -88,136 +94,168 @@
 .hub-head {
   grid-column: 1/-1;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.7rem clamp(1rem, 4.4vw, 5rem);
-  position: relative;
-  background: linear-gradient(90deg, #18151de8 28%, #17151740);
-  border-top: 4px solid var(--key);
-  border-bottom: 1px solid #fff3;
+  align-items: center;
+  gap: 0.5rem;
+  padding: max(0.75rem, env(safe-area-inset-top))
+    max(var(--gutter), env(safe-area-inset-right)) 0.75rem var(--gutter);
+  background: linear-gradient(#100e16ae, transparent);
+  border-top: 3px solid var(--key);
 }
 .hub-head > span {
-  font: italic 900 1.18rem/1 var(--fight-type);
-  letter-spacing: 0.045em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 700 1.22rem/1 var(--fight-type);
+  letter-spacing: 0.06em;
+}
+.hub-head > span::before {
+  content: "";
+  transform: skew(-18deg);
+  height: 1em;
+  width: 17px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--key) 0 4px,
+    transparent 4px 6px
+  );
 }
 .hub-head b {
-  font: 700 0.7rem var(--fight-ui);
-  margin-left: 0.65rem;
-  color: #decebe;
+  font: 600 0.7rem var(--fight-ui);
+  color: var(--key);
+  padding: 0.15rem 0.45rem;
+  border: 1px solid currentColor;
 }
 .hub-head nav,
 .hub-bands nav {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.3rem;
 }
 .hub-head button,
 .hub-bands button {
   min-height: 40px;
-  padding: 0.35rem 0.75rem;
+  padding: 0.35rem 0.9rem;
   font-size: 0.8rem;
-  font-weight: 750;
-  background: #0d0d10bc;
+  font-weight: 700;
   color: #fff;
+  background: #110f17e0;
+  border-bottom: 2px solid #fff5;
+  transform: skew(-7deg);
 }
 .hub-head button:hover,
 .hub-head button:focus-visible,
+.hub-bands button:focus-visible,
+.hub-bands button:hover {
+  color: var(--key);
+  border-color: var(--key);
+}
+.hub-head button:focus-visible,
 .hub-bands button:focus-visible {
-  outline: 2px solid var(--key);
+  outline: 2px solid var(--fight-paper);
 }
 .hub-play {
   grid-column: 1;
   grid-row: 2;
   align-self: center;
   position: relative;
-  padding: clamp(1.4rem, 4vh, 3.25rem) 0 clamp(1rem, 3vh, 2rem)
-    clamp(1.15rem, 5vw, 6rem);
+  padding: clamp(1.2rem, 4vh, 3.25rem) 0 clamp(1rem, 3vh, 2rem) var(--gutter);
   z-index: 1;
 }
 .fight-logo {
-  display: grid;
-  width: max-content;
-  transform: rotate(-4deg) skew(-9deg);
+  width: min(92%, 48vh, 31rem);
+  margin: 0 0 clamp(1rem, 2.8vh, 2.1rem) 0.25rem;
+  transform: rotate(-4deg) skew(-11deg);
   font-family: var(--fight-type);
-  font-weight: 1000;
-  font-style: italic;
-  letter-spacing: -0.045em;
-  line-height: 0.83;
-  margin-bottom: 1.1rem;
-  text-shadow: 0.028em 0.045em #0b0a0e;
+  font-weight: 900;
+  color: #fff5de;
+  filter: drop-shadow(0 4px 0 #0c080d);
 }
-.fight-logo span {
-  color: #fff4e0;
-  font-size: clamp(2rem, 4.7vw, 5rem);
-  letter-spacing: -0.075em;
+.fight-logo svg {
+  overflow: visible;
+  width: 100%;
 }
-.fight-logo strong {
-  font-size: clamp(5rem, 8.9vw, 10.5rem);
-  font-weight: 1000;
-  line-height: 0.93;
-  color: var(--key);
-  text-shadow:
-    0.025em 0.035em #521c20,
-    0.05em 0.065em #09090a;
+.fight-logo text:last-child {
+  fill: var(--key);
+  filter: drop-shadow(2px 3px 0 #8c2527);
 }
 .hub-motto {
-  font-size: clamp(0.77rem, 1.2vw, 1.1rem);
-  font-weight: 850;
-  letter-spacing: 0.18em;
-  color: #e9dacd;
-  margin: 0 0 clamp(1rem, 3vh, 2.2rem) 0.25rem;
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  font-size: clamp(0.75rem, 1.12vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  margin: 0 0 clamp(1.1rem, 3.6vh, 2.6rem) 0.25rem;
+}
+.hub-motto::after {
+  content: "";
+  width: 18%;
+  height: 5px;
+  background: repeating-linear-gradient(
+    116deg,
+    var(--key) 0 3px,
+    transparent 3px 5px
+  );
 }
 .mode-rail {
   display: grid;
   width: min(100%, 30rem);
-  gap: 3px;
+  gap: 4px;
   transform: skew(-5deg);
+  counter-reset: mode;
 }
 .mode-entry {
-  position: relative;
+  counter-increment: mode;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: clamp(41px, 5.8vh, 64px);
-  padding: 0.4rem 1.1rem;
-  border-left: 3px solid #9a8989;
-  border-bottom: 1px solid #ffffff26;
-  background: linear-gradient(95deg, #2b2931 40%, #23212aeb);
-  color: #f4e9de;
+  gap: 0.875rem;
+  min-height: clamp(42px, 5.95vh, 66px);
+  color: #f7f1eb;
   text-align: left;
+  padding: 0.3rem 1.15rem;
+  background: linear-gradient(104deg, #34313bf2, #1d1c25ee 90%, #2d2a33);
+  border-inline-start: 3px solid #928792;
+  border-bottom: 1px solid #fff2;
+}
+.mode-entry::before {
+  content: counter(mode, decimal-leading-zero);
+  font: 700 clamp(0.87rem, 1.12vw, 1.1rem) var(--fight-type);
+  color: var(--accent, #b1a8b5);
+  padding-right: 0.85rem;
+  border-right: 1px solid currentColor;
 }
 .mode-entry span {
-  font-size: clamp(0.94rem, 1.3vw, 1.4rem);
-  font-weight: 900;
+  font-size: clamp(0.97rem, 1.36vw, 1.4rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 .mode-entry small {
   margin-left: auto;
-  font: italic 800 clamp(0.69rem, 0.9vw, 1rem) var(--fight-type);
+  font: 700 clamp(0.71rem, 0.93vw, 1rem) / 1 var(--fight-type);
   letter-spacing: 0.065em;
-  color: #c1afb6;
+  color: var(--accent, #c7bccb);
 }
 .mode-entry i {
-  opacity: 0;
+  height: 0.8em;
+  width: 0.9em;
+  background: currentColor;
+  opacity: var(--arrow, 0);
+  clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%, 45% 50%);
 }
+.mode-rail:not(:has(button:hover)) .mode-entry:focus,
 .mode-entry:hover,
-.mode-entry:focus-visible,
 .mode-rail:not(:focus-within):not(:has(button:hover)) button:first-child {
+  --accent: #41232c;
+  --arrow: 1;
   outline: 0;
   border-left-color: var(--fight-paper);
-  background: linear-gradient(100deg, var(--key) 72%, #ffbe6e);
-  color: #161218;
+  background: linear-gradient(103deg, var(--key) 69%, #ffdb86);
+  color: #19151c;
   box-shadow: 4px 3px #100c13;
-  transform: translateX(5px);
+  transform: translateX(0.72rem);
 }
-.mode-entry:hover small,
-.mode-entry:focus-visible small,
-.mode-rail:not(:focus-within):not(:has(button:hover)) button:first-child small {
-  color: #44242b;
-}
-.mode-entry:hover i,
-.mode-entry:focus-visible i,
-.mode-rail:not(:focus-within):not(:has(button:hover)) button:first-child i {
-  opacity: 1;
+.mode-entry:focus-visible:not(:hover) {
+  outline-offset: 2px;
 }
 .hub-bands {
   grid-column: 2;
@@ -225,7 +263,7 @@
   justify-self: end;
   align-self: end;
   text-align: right;
-  margin: 1rem 4vw 1.5rem 0;
+  margin: 1rem max(var(--gutter), env(safe-area-inset-right)) 1.5rem 0;
   color: white;
 }
 .poster-caption {
@@ -234,8 +272,9 @@
   text-shadow: 2px 3px 4px #100c16;
 }
 .poster-caption strong {
-  font: italic 900 clamp(2rem, 4.3vw, 5.5rem) / 1 var(--fight-type);
-  letter-spacing: -0.025em;
+  font: 800 clamp(2rem, 4vw, 5.5rem) / 1.1 var(--fight-type);
+  transform: skew(-10deg);
+  letter-spacing: 0.01em;
 }
 .poster-caption span {
   color: #fff1e6;
@@ -249,7 +288,7 @@
 .hub-bands button {
   font-family: var(--fight-type);
   letter-spacing: 0.025em;
-  border-bottom: 2px solid #a59ea8;
+  font-size: 0.94rem;
 }
 .hub-bands button[aria-pressed="true"] {
   background: var(--key);
@@ -259,11 +298,11 @@
 .hub-foot {
   grid-column: 1/-1;
   padding: 0.4rem 4vw;
-  background: #121117;
+  background: #101016;
   color: #d3c6c6;
   font-size: 0.65rem;
   text-align: right;
-  border-top: 1px solid #6e565d;
+  border-top: 1px solid #ffffff33;
 }
 .draft-screen {
   position: relative;
@@ -365,12 +404,39 @@
   inset: 0;
   background: linear-gradient(0deg, #17151c 0%, #17151caa 13%, transparent 42%);
 }
-.wing-image img {
-  width: 100%;
-  height: 138%;
-  object-fit: cover;
-  object-position: 50% 0%;
-  filter: drop-shadow(-5px 3px 0 #110f1440);
+/* Center the face even when a widescreen painting becomes a narrow card.
+   Clamp to the image edges to avoid revealing the empty side of a portrait. */
+.fighter-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fighter-art img {
+  --picture: max(100cqw, 285cqh);
+  position: absolute;
+  width: var(--picture);
+  max-width: none;
+  height: auto;
+  top: 0;
+  left: clamp(
+    calc(100% - var(--picture)),
+    calc(50% - var(--focus) * var(--picture)),
+    0px
+  );
+}
+.fighter-art[data-closeup="true"] img {
+  --picture: max(100cqw, 178cqh);
+  top: 50%;
+  translate: 0 -50%;
+}
+.wing-image .fighter-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -30px 60px #100c1680;
 }
 .wing-side {
   position: absolute;
@@ -410,7 +476,7 @@
   color: #e2d4ca;
   margin-top: 0.4rem;
 }
-.wing-image > span {
+.wing-image > span[aria-hidden] {
   display: grid;
   height: 86%;
   place-items: center;
@@ -564,12 +630,8 @@
   grid-row: 1;
   min-height: clamp(110px, 22vh, 235px);
 }
-.fighter-select[data-sides="3"] .wing-image img {
-  height: 100%;
-  object-fit: contain;
-  object-position: 90% top;
-  transform: scale(2.3);
-  transform-origin: 90% top;
+.fighter-select[data-sides="3"] .fighter-art[data-closeup="false"] img {
+  --picture: max(135cqw, 350cqh);
 }
 .fighter-select[data-sides="3"] .wing-name {
   bottom: 0.6rem;
@@ -720,14 +782,8 @@
   );
   mix-blend-mode: overlay;
 }
-.versus-player img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 145%;
-  object-fit: contain;
-  object-position: center top;
-  filter: drop-shadow(-8px 4px 0 #0c0a103b);
+.versus-player .fighter-art[data-closeup="false"] img {
+  --picture: max(120cqw, 245cqh);
 }
 .versus-player > div {
   position: absolute;
@@ -900,12 +956,8 @@
   background: #2b1d25;
   min-height: 15rem;
 }
-.result-art img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+.result-art .fighter-art[data-closeup="false"] img {
+  --picture: max(145cqw, 210cqh);
 }
 .result-art ~ .fight-menu-body {
   padding: clamp(0.8rem, 2.5vw, 2.25rem);
@@ -948,7 +1000,7 @@
   @keyframes pick-in {
     from {
       opacity: 0.68;
-      translate: -8px 0;
+      transform: translateX(-8px);
     }
   }
   @keyframes face-left {
@@ -972,16 +1024,16 @@
 }
 @media (max-width: 850px) {
   .fight-hub {
-    grid-template-columns: minmax(260px, 41%) 1fr;
+    --gutter: max(1.2rem, env(safe-area-inset-left));
+    grid-template-columns: minmax(240px, 40%) 1fr;
   }
-  .hub-play {
-    padding-left: 1.4rem;
+  .mode-entry {
+    padding-inline: 0.72rem;
+    gap: 0.55rem;
   }
-  .hub-head {
-    padding-inline: 1rem;
-  }
-  .hub-bands {
-    margin-right: 1rem;
+  .hub-bands button {
+    font-size: 0.8rem;
+    padding-inline: 0.58rem;
   }
   .fighter-select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -994,12 +1046,8 @@
     grid-row: 1;
     min-height: clamp(113px, 20vh, 185px);
   }
-  .wing-image img {
-    height: 100%;
-    object-fit: contain;
-    object-position: 96% top;
-    transform: scale(2.6);
-    transform-origin: 90% top;
+  .wing-image .fighter-art[data-closeup="false"] img {
+    --picture: max(140cqw, 375cqh);
   }
   .wing-side {
     font-size: 1.05rem;
@@ -1056,100 +1104,6 @@
   }
 }
 @media (max-width: 599px) {
-  .fight-hub {
-    grid-template-rows: auto auto auto auto;
-    grid-template-columns: 1fr;
-    background: #1a191e;
-    min-height: 100svh;
-  }
-  .hub-head {
-    grid-row: 1;
-    padding: 0.25rem 0.65rem;
-  }
-  .hub-head button {
-    min-height: 36px;
-    padding: 0.2rem 0.45rem;
-    font-size: 0.72rem;
-  }
-  .hub-head > span {
-    font-size: 1rem;
-  }
-  .hub-head b {
-    display: none;
-  }
-  .fight-poster {
-    inset: 37px 0 auto;
-    height: clamp(175px, 31svh, 335px);
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% 95%,
-      76% 93%,
-      80% 96%,
-      35% 95%,
-      39% 98%,
-      0 100%
-    );
-  }
-  .fight-poster img {
-    object-position: 50% 30%;
-  }
-  .hub-bands {
-    grid-row: 2;
-    grid-column: 1;
-    height: clamp(175px, 31svh, 335px);
-    width: 100%;
-    margin: 0;
-    display: flex;
-    align-items: end;
-    justify-content: end;
-    padding: 0.4rem 0.55rem 1.15rem;
-    pointer-events: none;
-  }
-  .poster-caption {
-    display: none;
-  }
-  .hub-bands nav {
-    pointer-events: auto;
-  }
-  .hub-bands button {
-    min-height: 29px;
-    font-size: 0.69rem;
-    padding: 0.15rem 0.4rem;
-  }
-  .hub-play {
-    grid-row: 3;
-    grid-column: 1;
-    align-self: start;
-    padding: 0.1rem 1.15rem 0.85rem;
-  }
-  .fight-logo {
-    display: flex;
-    align-items: baseline;
-    gap: 0.18em;
-    margin: 0.15rem 0 0.3rem;
-    transform: skew(-9deg) rotate(-2deg);
-  }
-  .fight-logo span {
-    font-size: clamp(1.65rem, 7vw, 2.6rem);
-  }
-  .fight-logo strong {
-    font-size: clamp(3rem, 12.7vw, 5rem);
-  }
-  .hub-motto {
-    font-size: 0.72rem;
-    margin: 0 0 0.8rem;
-  }
-  .mode-rail {
-    width: 100%;
-    gap: 3px;
-  }
-  .mode-entry {
-    min-height: 42px;
-  }
-  .hub-foot {
-    grid-row: 4;
-  }
   .draft-screen > header {
     gap: 0.3rem;
     padding-block: 0.4rem;
@@ -1197,11 +1151,6 @@
   .stage-grid img {
     height: 50px;
   }
-  .versus-player img {
-    height: 125%;
-    object-fit: cover;
-    object-position: 50% top;
-  }
   .versus-player > div {
     padding: 2rem 0.5rem 0.9rem;
   }
@@ -1233,33 +1182,35 @@
     padding-block: 0;
   }
   .hub-play {
-    padding-block: 0.45rem;
+    padding-block: 0.5rem;
   }
   .fight-logo {
-    display: flex;
-    align-items: baseline;
-    gap: 0.15em;
-    margin: 0.3rem 0;
-  }
-  .fight-logo span {
-    font-size: 1.8rem;
-  }
-  .fight-logo strong {
-    font-size: 3.1rem;
+    width: min(74%, 37vh);
+    margin-bottom: 0.6rem;
   }
   .hub-motto {
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     margin-bottom: 0.4rem;
   }
   .mode-entry {
-    min-height: 29px;
-    padding-block: 0.12rem;
+    min-height: clamp(28px, 8vh, 40px);
+    padding-block: 0.08rem;
   }
-  .hub-head button {
+  .hub-head button,
+  .hub-bands button {
     min-height: 30px;
+  }
+  .hub-bands {
+    margin-block-end: 0.7rem;
+  }
+  .hub-bands nav {
+    margin-top: 0.4rem;
   }
   .mode-entry span {
     font-size: 0.88rem;
+  }
+  .hub-foot {
+    padding-block: 0.2rem;
   }
   .draft-screen > header {
     padding-block: 0.15rem;
@@ -1325,15 +1276,8 @@ dialog:has(.online-match-header) {
     grid-template-columns: 1fr;
     grid-auto-rows: minmax(0, 1fr);
   }
-  .versus-player img {
-    width: 76%;
-    height: 155%;
-    inset: 0 0 auto auto;
-    object-fit: contain;
-    object-position: 50% top;
-  }
-  .versus-player:nth-child(2) img {
-    inset: 0 auto auto 0;
+  .versus-player .fighter-art[data-closeup="false"] img {
+    --picture: max(140cqw, 310cqh);
   }
   .versus-player > div {
     padding: 2.5rem 0.85rem 0.85rem;
@@ -1348,5 +1292,145 @@ dialog:has(.online-match-header) {
   .versus-mark {
     top: 50%;
     font-size: 4rem;
+  }
+}
+@media (max-aspect-ratio: 6/5), (max-width: 599px) and (min-height: 510px) {
+  .fight-hub {
+    --gutter: max(1rem, env(safe-area-inset-left));
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(154px, 1fr) auto auto;
+  }
+  .hub-head {
+    padding-block: max(0.25rem, env(safe-area-inset-top)) 0.25rem;
+  }
+  .hub-head button {
+    min-height: 34px;
+    padding: 0.18rem 0.42rem;
+    font-size: 0.71rem;
+  }
+  .hub-head > span {
+    font-size: 0.95rem;
+    gap: 0.42rem;
+  }
+  .fight-poster {
+    grid-row: 2 / 3;
+    inset: 0;
+    max-height: 80vw;
+    clip-path: polygon(0 0, 100% 0, 100% 97%, 80% 97%, 83% 95%, 0 100%);
+  }
+  .fight-poster img {
+    object-position: 50% 18%;
+  }
+  .fight-poster::after {
+    background: linear-gradient(transparent 61%, #0e0b16ba);
+  }
+  .hub-bands {
+    grid-row: 2;
+    grid-column: 1;
+    margin: 0.5rem 1rem 0.95rem;
+  }
+  .hub-bands button {
+    min-height: 32px;
+    font-size: 0.82rem;
+    padding: 0.15rem 0.5rem;
+  }
+  .poster-caption {
+    display: none;
+  }
+  .hub-play {
+    width: min(100%, 47rem);
+    justify-self: center;
+    grid-row: 3;
+    padding: 0.6rem 1.6rem 0.9rem 1.2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1.2rem;
+    align-items: center;
+  }
+  .fight-logo {
+    width: min(100%, 14rem);
+    margin: 0.18rem 0 0.3rem;
+    filter: drop-shadow(0 2px 0 #0c080d);
+  }
+  .hub-motto::after {
+    display: none;
+  }
+  .hub-motto {
+    white-space: nowrap;
+    font-size: clamp(0.72rem, 2.7vw, 1rem);
+    margin: 0;
+    letter-spacing: 0.11em;
+    justify-self: end;
+  }
+  .mode-rail {
+    width: 100%;
+    grid-column: 1/-1;
+    margin-top: 0.65rem;
+    transform: skew(-3deg);
+  }
+  .mode-entry {
+    min-height: clamp(37px, 6.15svh, 55px);
+  }
+}
+@media (max-aspect-ratio: 1/2) and (max-width: 520px) {
+  .mode-entry {
+    min-height: 7.2svh;
+  }
+  .fight-poster {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 499px) {
+  .hub-head b {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 121/100) and (max-aspect-ratio: 3/2) and (min-width: 600px) {
+  .fight-poster {
+    max-height: 54vw;
+    inset-inline-start: 24%;
+  }
+  .fight-poster::after {
+    background: linear-gradient(
+      0deg,
+      #111117,
+      transparent 30%,
+      transparent 81%,
+      #111117
+    );
+  }
+  .hub-bands {
+    margin-bottom: 0.6rem;
+  }
+}
+@media (max-height: 370px) and (orientation: landscape) {
+  .fight-hub {
+    grid-template-columns: 35% 1fr;
+  }
+  .fight-logo {
+    width: 30vh;
+  }
+  .hub-motto,
+  .poster-caption,
+  .mode-entry i {
+    display: none;
+  }
+  .hub-play {
+    padding-block: 0.2rem;
+  }
+  .mode-entry::before {
+    display: none;
+  }
+  .mode-entry {
+    min-height: 25px;
+  }
+  .hub-bands button {
+    padding-inline: 0.32rem;
+  }
+  .hub-bands nav {
+    gap: 2px;
+  }
+  .mode-rail {
+    gap: 2px;
   }
 }

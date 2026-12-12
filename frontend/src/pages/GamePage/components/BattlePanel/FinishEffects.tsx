@@ -20,12 +20,12 @@ export function FinishEffects({
       className="absolute inset-0 h-full w-full"
     >
       <path
-        d="M0 52L960 0V38L0 105ZM0 500L960 438V487L0 540Z"
+        d="M0 8L960 0V10L0 43ZM0 500L960 474V516L0 540Z"
         fill={color}
         opacity=".25"
       />
       <path
-        d="M0 93L960 28M0 514L960 469"
+        d="M0 36L960 6M0 514L960 487"
         stroke="#f6d68e"
         strokeWidth="3"
         opacity=".8"
@@ -52,7 +52,7 @@ export function FinishEffects({
         fill="none"
         stroke={color}
         strokeWidth="18"
-        opacity={burst * 0.45}
+        opacity={burst * 0.22}
       />
       <circle
         cx="480"
@@ -61,12 +61,13 @@ export function FinishEffects({
         fill="none"
         stroke="#ffe7ac"
         strokeWidth="3"
-        opacity={burst}
+        opacity={burst * 0.55}
       />
       <path
         d="M585 195L960 168V323L565 352L592 320L552 304L580 276L556 253Z"
         fill="#100e16"
-        opacity=".85"
+        className="portrait:hidden"
+        opacity=".72"
       />
       <rect
         width="960"

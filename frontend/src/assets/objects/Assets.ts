@@ -84,8 +84,12 @@ export interface Assets {
   summonVoices: Record<string, string>;
   transformMusic: Record<string, string>;
   soyoSuperVideo?: string;
-  soyoFinishArt: string;
-  uikaFinishArt: string;
+  soyoFinishArt?: string;
+  uikaFinishArt?: string;
+  showcaseArts?: Record<
+    string,
+    { normal: string; stage?: string; penguin?: string }
+  >;
   finishArts?: Record<string, string>;
   ultimateFinishes?: Record<string, Record<string, UltimateFinishPresentation>>;
   finishVoices?: Record<string, string>;

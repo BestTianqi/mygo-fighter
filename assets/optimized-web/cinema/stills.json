@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "character": 0,
+      "source": "/media/8cebb200e5b3aeeb8af9.mp4",
+      "frame": 32,
+      "output": "/media/02c156193c1d26e296a8.webp",
+      "bytes": 106134,
+      "sha256": "02c156193c1d26e296a8c95c404e7265f9f777c0235f08de674d81bfcbbc90b7"
+    },
+    {
+      "character": 1,
+      "source": "/media/16240218817676e4e18c.mp4",
+      "frame": 72,
+      "output": "/media/f0747ac774d5fda1496a.webp",
+      "bytes": 64038,
+      "sha256": "f0747ac774d5fda1496ab4f6877e439aeb0a44c1ac87d5381571cef67fa524df"
+    },
+    {
+      "character": 2,
+      "source": "/media/077cd15c1e49705e8491.mp4",
+      "frame": 6,
+      "output": "/media/7d16f96ceb71cfc6874e.webp",
+      "bytes": 113786,
+      "sha256": "7d16f96ceb71cfc6874ebf099755aab66f55246f8ad0895c889c02eac2a28df4"
+    }
+  ]
+}

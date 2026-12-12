@@ -19,7 +19,9 @@ export function useCharacterSelection(
     return state;
   });
   const [selection, setSelection] = useState(controller.snapshot());
-  const [preview, setPreview] = useState(0);
+  const [preview, setPreview] = useState(
+    () => selection.teams[selection.active[0]][selection.active[1]] ?? 0,
+  );
   const [error, setError] = useState("");
   const update = (action: () => unknown) => {
     action();

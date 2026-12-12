@@ -88,6 +88,61 @@ try {
     configurable: true,
     value: { userAgent: "Mozilla/5.0 Chrome/130.0 Safari/537.36" },
   });
+  // A combat snapshot retains the last cast for the rest of the round.
+  // A missing "ended" event, a still image or a late snapshot must not pin it.
+  for (const media of [{ video: "/clip.mp4" }, { motionArt: true }]) {
+    const cast = {
+      id: 10,
+      side: 0,
+      character: 1,
+      attack: "soyoSuper",
+      form: "normal",
+      elapsedMs: 1100,
+    };
+    let owner;
+    const runtime = Object.assign(
+      Object.create(module.exports.GameRuntime.prototype),
+      {
+        match: { round: 1, phase: "fighting", superCasts: [cast, null] },
+        assets: {
+          memeSkills: { 1: { slots: { p: { ...media, duration: 2.6 } } } },
+          ultimateFinishes: { 1: { normal: { art: "/art.webp" } } },
+        },
+        lan: { connected: false },
+        audio: {
+          syncSupers(_casts, _round, active) {
+            owner = active;
+          },
+        },
+        view: { cutins: [null, null] },
+        superVideos: new Map(),
+        listeners: new Set(),
+      },
+    );
+    runtime.syncSupers();
+    assert(runtime.view.cutins[0] && owner === cast);
+    cast.elapsedMs = 2600;
+    runtime.syncSupers();
+    assert.deepEqual(runtime.view.cutins, [null, null]);
+    assert.equal(owner, null, "release the exclusive sound channel");
+    assert(
+      runtime.match.superCasts[0] === cast,
+      "presentation must not mutate combat",
+    );
+    cast.elapsedMs = 2400;
+    runtime.syncSupers();
+    assert.equal(
+      runtime.view.cutins[0],
+      null,
+      "late correction cannot reopen it",
+    );
+    cast.id++;
+    runtime.syncSupers();
+    assert(
+      runtime.view.cutins[0],
+      "repeated activation has an independent clock",
+    );
+  }
   const html = module.exports.render(props);
   assert.ok(
     html.includes("<video"),

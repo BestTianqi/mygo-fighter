@@ -1,7 +1,7 @@
 import type { Assets } from "../../../../assets/objects/Assets";
 import { teamSizeFor } from "../../../../game/battleRules";
 import { MOVES, ROSTER, ROUND_END_TIMING } from "../../../../game/engine";
-import { finishArtFor } from "../../functions/finishArtFor";
+import { finishArtFor, soyoVictoryLine } from "../../functions/finishArtFor";
 import { ultimateFinishFor } from "../../functions/ultimateFinishFor";
 import type { GameView } from "../../objects/GameView";
 import { backgroundVideoEnabled } from "../../runtime/display/backgroundVideoEnabled";
@@ -57,6 +57,15 @@ export function FinishOverlay({
     ultimate ?? (finish.winner >= 0 ? finish.fighters[finish.winner] : null);
   const left = finish.winner === 0;
   const finishArt = winner ? finishArtFor(assets, winner, !!ultimate) : "";
+  const line = winner?.character === 1 ? soyoVictoryLine : presentation?.line;
+  const closeup =
+    winner?.character === 1 ||
+    (winner?.character === 0 && !ultimate) ||
+    (winner?.character === 2 && !winner.penguin);
+  // Position each close-up away from the verdict. The mirrored side inherits
+  // the same crop; on a portrait screen the title moves below the face.
+  const focus =
+    winner?.character === 0 ? "67%" : winner?.character === 1 ? "40%" : "50%";
   const transitionDuration = view.paused || reducedMotion ? "0ms" : "34ms";
   return (
     <div
@@ -65,7 +74,7 @@ export function FinishOverlay({
       data-ultimate-finish={!!ultimate}
       data-finish-attack={ultimate?.attack}
       data-finish-scene={!!presentation}
-      className={`${className} pointer-events-none flex items-center overflow-hidden bg-void/85 transition-[opacity,clip-path] ease-linear motion-reduce:transition-none`}
+      className={`${className} pointer-events-none flex items-center overflow-hidden bg-void [container-type:size] transition-[opacity,clip-path] ease-linear motion-reduce:transition-none`}
       style={{
         opacity: waitingForVoice ? 0 : motion.opacity,
         clipPath: motion.clipPath,
@@ -89,33 +98,37 @@ export function FinishOverlay({
           paused={view.paused}
         />
       )}
+      {showVideo && presentation?.video && line && !foreground && (
+        <p className="absolute inset-x-[7%] bottom-[7%] text-center font-bold text-balance text-white text-shadow-lg text-shadow-black [font-size:clamp(13px,2.1cqw,34px)] portrait:bottom-[20%] portrait:text-base">
+          {line}
+        </p>
+      )}
       {foreground && (
         <div
           data-finish-foreground={foreground.phase}
-          className="absolute inset-0 flex items-center"
+          className="absolute inset-0 flex items-center portrait:items-end"
           style={{ opacity: foreground.opacity, transitionDuration }}
         >
           {winner && (
             <img
               src={finishArt}
-              alt={`${ROSTER[winner.character].name}奥义图`}
+              alt={`${ROSTER[winner.character].name} · ${ultimate ? "奥义终结" : "获胜"}`}
               draggable={false}
-              className={`absolute transition-transform ease-linear motion-reduce:transition-none ${showVideo ? (left ? "[mask-image:linear-gradient(to_right,black_40%,transparent_95%)]" : "[mask-image:linear-gradient(to_left,black_40%,transparent_95%)]") : ""} ${
-                presentation
-                  ? "inset-0 h-full w-full object-cover opacity-80 portrait:object-contain"
-                  : winner.character === 12
-                    ? "inset-0 h-full w-full object-cover opacity-85"
-                    : `inset-y-0 h-full w-2/3 object-contain opacity-95 ${left ? "left-0" : "right-0"}`
+              className={`absolute inset-y-0 h-full object-cover transition-transform ease-linear motion-reduce:transition-none ${left ? "left-0" : "right-0"} ${
+                closeup
+                  ? "w-[69%] [mask-image:linear-gradient(to_right,black_69%,transparent)] portrait:h-[67%] portrait:w-full portrait:[mask-image:linear-gradient(to_bottom,black_73%,transparent)]"
+                  : "w-full object-[24%_top]"
               }`}
               style={{
-                transform: `translate3d(${foreground.artX}%,0,0) scale(${foreground.artScale})${presentation && !left ? " scaleX(-1)" : ""}`,
+                objectPosition: closeup ? `${focus} center` : undefined,
+                transform: `translate3d(${foreground.artX}%,0,0) scale(${foreground.artScale})${!left ? " scaleX(-1)" : ""}`,
                 transitionDuration,
               }}
             />
           )}
           <div
             aria-hidden="true"
-            className={`absolute inset-0 ${left ? "bg-linear-to-l" : "bg-linear-to-r"} ${showVideo ? "from-void/75" : "from-void/95"} via-void/25 to-transparent`}
+            className={`absolute inset-0 ${left ? "bg-linear-to-l" : "bg-linear-to-r"} from-void/95 via-void/25 to-transparent portrait:bg-linear-to-t portrait:via-void/65 portrait:to-transparent portrait:to-70%`}
           />
           {ultimate && (
             <div className={`absolute inset-0 ${left ? "" : "-scale-x-100"}`}>
@@ -127,42 +140,41 @@ export function FinishOverlay({
             </div>
           )}
           <div
-            className={`relative w-[52%] px-4 transition-[transform,opacity] ease-linear motion-reduce:transition-none sm:px-12 ${left ? "ml-auto text-right" : "mr-auto text-left"}`}
+            className={`relative w-[49%] px-[5cqw] text-shadow-md text-shadow-black transition-[transform,opacity] ease-linear motion-reduce:transition-none portrait:w-full portrait:pb-[9cqh] portrait:text-center! ${left ? "ml-auto text-right" : "mr-auto text-left"}`}
             style={{
               transform: `translate3d(${foreground.textX}%,0,0)`,
               opacity: foreground.textOpacity,
               transitionDuration,
             }}
           >
-            <p className="mb-1 text-[8px] tracking-[.2em] text-ember sm:mb-2 sm:text-xs sm:tracking-[.3em]">
+            <p className="mb-[1cqh] font-bold tracking-[.24em] text-ember [font-size:clamp(9px,1.2cqw,18px)]">
               {ultimate ? "ULTIMATE FINISH" : view.reason}
             </p>
             <p
-              className={`finish-verdict text-2xl font-black italic sm:text-6xl ${ultimate ? "text-amber-100 drop-shadow-[0_3px_0_#9b4a21]" : ""}`}
+              className={`finish-verdict leading-tight font-black italic [font-size:clamp(22px,min(7cqw,15cqh),120px)] portrait:[font-size:clamp(34px,12cqw,76px)] ${ultimate ? "text-amber-100 drop-shadow-[0_3px_0_#9b4a21]" : ""}`}
             >
               {ultimate ? "奥义终结" : winner ? "胜 利" : "平 局"}
             </p>
             {ultimate && (
-              <p className="mt-1 text-[10px] font-bold tracking-[.12em] text-gold sm:mt-3 sm:text-sm sm:tracking-[.22em]">
+              <p className="mt-[1.75cqh] font-bold tracking-widest text-gold [font-size:clamp(11px,1.7cqw,26px)] portrait:text-base">
                 {MOVES[ultimate.attack]?.name}
               </p>
             )}
-            {presentation?.line && (
-              <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-white/90 sm:mt-3 sm:line-clamp-3 sm:text-base">
-                「{presentation.line}」
+            {line && (
+              <p className="mt-[1.5cqh] text-balance text-white [font-size:clamp(11px,1.6cqw,25px)] portrait:text-base">
+                「{line}」
               </p>
             )}
-            <p className="mt-1 text-sm sm:mt-3 sm:text-xl">
+            <p className="mt-[1.75cqh] font-bold tracking-widest [font-size:clamp(13px,2cqw,32px)] portrait:text-lg">
               {winner ? ROSTER[winner.character].name : "不分胜负"}
             </p>
-            <p className="mt-1 text-[10px] text-muted sm:mt-3 sm:text-sm">
-              {teamSizeFor(view.config?.format) > 1
-                ? `剩余队员 ${view.teamRemaining.join(" : ")}`
-                : `回合比分 ${view.wins.join(" : ")}`}
-            </p>
-            <p className="mt-1 text-[9px] text-muted sm:mt-2 sm:text-xs">
-              {view.phase === "finished" ? "本场对战结束" : "下一战即将开始"}
-            </p>
+            {!ultimate && (
+              <p className="mt-[1.5cqh] text-muted [font-size:clamp(11px,1.35cqw,22px)] portrait:text-sm">
+                {teamSizeFor(view.config?.format) > 1
+                  ? `剩余队员 ${view.teamRemaining.join(" : ")}`
+                  : `回合比分 ${view.wins.join(" : ")}`}
+              </p>
+            )}
           </div>
         </div>
       )}

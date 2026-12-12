@@ -1,4 +1,4 @@
-import { bandPortrait } from "../../../assets/bandArt";
+import { FighterArtwork } from "./FighterArtwork";
 import type { Assets } from "../../../assets/objects/Assets";
 import { ROSTER } from "../../../game/engine";
 import type { MatchConfig } from "../../../game/objects/MatchOptions";
@@ -25,13 +25,7 @@ export function VersusLoading({
       <div className="versus-teams">
         {config.characters.map((id, side) => (
           <div className="versus-player" key={side}>
-            <img
-              alt=""
-              src={
-                bandPortrait(assets, id)?.portrait ??
-                assets.characters[id].portrait
-              }
-            />
+            <FighterArtwork assets={assets} fighter={{ character: id }} />
             <div>
               <b>
                 {side === 0 || config.mode === "duel"

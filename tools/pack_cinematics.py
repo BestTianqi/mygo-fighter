@@ -1,4 +1,4 @@
-"""Encode verified local replacement clips. Never ship an unreviewed original as a fallback."""
+"""Encode verified replacements. Mark unmatched footage for the edition publisher."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from hashlib import sha256
@@ -55,7 +55,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, default=ROOT / 'output/hd63')
     parser.add_argument('--height', type=int, choices=[720, 1080], default=1080)
-    parser.add_argument('--crf', type=float, default=25.5)
+    parser.add_argument('--crf', type=float, default=27.25)
     parser.add_argument('--preview', action='store_true', help='Treat pending matches as art')
     args = parser.parse_args()
     metadata = json.loads((args.input/'manifest.json').read_text('utf8'))['clips']
@@ -72,7 +72,7 @@ def main():
     for path in TARGET.glob('*.mp4'):
         if path.name not in used:
             path.unlink()
-    print('Films',len(used),'Illustrated',len(entries)-len(used),'Bytes',sum(e.get('bytes',0) for e in entries))
+    print('Films',len(used),'Unmatched',len(entries)-len(used),'Bytes',sum(e.get('bytes',0) for e in entries))
 
 
 if __name__ == "__main__":

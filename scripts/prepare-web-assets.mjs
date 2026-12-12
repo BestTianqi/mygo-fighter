@@ -108,6 +108,45 @@ export async function prepareWebAssets(root = workspace, edition = "full") {
       sources.set(output, { file, ...item });
       if (!movie) replacements.set(url, output);
     }
+    // Keep the form-specific artwork reachable even without any finish movies.
+    // The two mascot cut-ins aren't the fighters' normal selection portraits.
+    const stills = await loadCatalog(join(optimized, "cinema/stills.json"));
+    const closeups = new Map();
+    for (const item of stills) {
+      const { character, output } = item;
+      const scene = input.ultimateFinishes[character]?.normal;
+      if (
+        !scene ||
+        scene.video !== item.source ||
+        closeups.has(character) ||
+        !valid.test(output) ||
+        !output.endsWith(".webp") ||
+        !Number.isSafeInteger(item.bytes) ||
+        !item.sha256
+      )
+        throw new Error("Invalid character still for " + character);
+      closeups.set(character, output);
+      sources.set(output, {
+        file: join(optimized, "cinema", output.slice(7)),
+        ...item,
+      });
+    }
+    if (![0, 1, 2].every((id) => closeups.has(id)))
+      throw new Error("Missing character close-ups");
+    input.showcaseArts = {};
+    for (const [id, forms] of Object.entries(input.ultimateFinishes)) {
+      input.showcaseArts[id] = Object.fromEntries(
+        Object.entries(forms).map(([form, scene]) => [form, scene.art]),
+      );
+    }
+    input.showcaseArts[0].normal = closeups.get(0);
+    input.showcaseArts[2].normal = closeups.get(2);
+    input.ultimateFinishes[2].normal.art = closeups.get(2);
+    input.ultimateFinishes[1].normal.art = closeups.get(1);
+    input.ultimateFinishes[1].normal.line = "所以我要亲手结束它";
+    input.finishArts = { 1: closeups.get(1) };
+    delete input.soyoFinishArt;
+    delete input.uikaFinishArt;
     remapFrames(input, layouts);
     catalog = projectEdition(input, edition, cinema);
     catalog = JSON.parse(

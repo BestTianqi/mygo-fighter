@@ -60,7 +60,10 @@ export class GameRuntime {
   private finishVideoMs: number | null = null;
   private finishAck: number | null = null;
   private finishAckRetry = 0;
-  private readonly superVideos = new Map<number, string>();
+  private readonly superVideos = new Map<
+    number,
+    { key: string; endMs: number; ended: boolean }
+  >();
 
   constructor(
     private readonly assets: Assets,
@@ -179,53 +182,62 @@ export class GameRuntime {
   }
   private syncSupers() {
     if (!this.match) return;
-    const casts = this.playbackCasts();
+    const casts = this.playbackCasts().slice();
     const round = this.authoritativeMatch?.round ?? this.match.round;
-    let changed = false;
     let cutins = this.view.cutins;
+    const setCutin = (side: number, entry: GameView["cutins"][number]) => {
+      if (cutins[side] === entry) return;
+      if (cutins === this.view.cutins) cutins = cutins.slice();
+      cutins[side] = entry;
+    };
     for (let side = 0; side < casts.length; side++) {
       const cast = casts[side];
       if (!cast) {
-        if (
-          this.superVideos.delete(side) &&
-          cutins[side]?.backdrop &&
-          this.match.phase === "fighting"
-        ) {
-          cutins = cutins.map((media, i) => (i === side ? null : media));
-          changed = true;
-        }
+        if (this.superVideos.delete(side)) setCutin(side, null);
         continue;
       }
       const key = `${round}:${cast.id}:${cast.character}:${cast.form}:${cast.attack}`;
-      if (this.superVideos.get(side) === key) continue;
-      this.superVideos.set(side, key);
-      const media = presentationFor(
-        this.assets,
-        {
-          character: cast.character,
-          stageForm: cast.form === "stage" ? { ms: 1 } : null,
-          penguin: cast.form === "penguin" ? { ms: 1 } : null,
-        },
-        cast.attack,
-      );
-      cutins = cutins.map((entry, i) =>
-        i === side
-          ? (media?.video || media?.backdrop) && backgroundVideoEnabled()
-            ? media
-            : null
-          : entry,
-      );
-      changed = true;
+      let playback = this.superVideos.get(side);
+      if (playback?.key !== key) {
+        const media = presentationFor(
+          this.assets,
+          {
+            character: cast.character,
+            stageForm: cast.form === "stage",
+            penguin: cast.form === "penguin",
+          },
+          cast.attack,
+        );
+        playback = {
+          key,
+          endMs: Math.round((media?.duration ?? 3) * 1000),
+          ended: false,
+        };
+        this.superVideos.set(side, playback);
+        const visible =
+          (media?.video || media?.backdrop) && backgroundVideoEnabled();
+        setCutin(side, visible ? media : null);
+      }
+      // Simulation retains the last cast until the next one. Expire only the
+      // presentation, including still backdrops that never emit a video end.
+      // A late LAN correction must not resurrect a completed clip or voice.
+      if (playback.ended || cast.elapsedMs >= playback.endMs) {
+        playback.ended = true;
+        casts[side] = null;
+        setCutin(side, null);
+      }
     }
     const owner = longSuperVideoOwner(casts, cutins);
-    if (owner && cutins.some((entry, side) => entry && side !== owner.side)) {
-      cutins = cutins.map((entry, side) =>
-        side === owner.side ? entry : null,
-      );
-      changed = true;
+    const audioOwner = owner ?? longSuperVideoOwner(casts);
+    if (audioOwner) {
+      for (const [side, playback] of this.superVideos) {
+        if (side === audioOwner.side || !casts[side]) continue;
+        playback.ended = true;
+        setCutin(side, null);
+      }
     }
-    this.audio.syncSupers(casts, round, owner ?? longSuperVideoOwner(casts));
-    if (changed)
+    this.audio.syncSupers(casts, round, audioOwner);
+    if (cutins !== this.view.cutins)
       this.publish({
         superCasts: casts.map((entry) => (entry ? { ...entry } : null)),
         cutins,

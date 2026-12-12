@@ -13,18 +13,22 @@ const posters = [
   { name: "夢限大 MewType", image: mewPoster, cast: "薇欧拉 / 仲町阿拉蕾" },
 ];
 
-function moveMenuFocus(event: KeyboardEvent<HTMLElement>) {
-  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+function moveMenuFocus(event: KeyboardEvent<HTMLElement>, horizontal = false) {
+  const next = horizontal ? "ArrowRight" : "ArrowDown";
+  const prev = horizontal ? "ArrowLeft" : "ArrowUp";
+  if (event.key !== next && event.key !== prev) return;
   const buttons = Array.from(
     event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"),
   );
   const index = buttons.indexOf(event.target as HTMLButtonElement);
   if (index < 0) return;
   event.preventDefault();
-  buttons[
-    (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) %
-      buttons.length
-  ].focus();
+  const target =
+    buttons[
+      (index + (event.key === next ? 1 : -1) + buttons.length) % buttons.length
+    ];
+  target.focus();
+  if (horizontal) target.click();
 }
 
 export function MainMenu({
@@ -105,14 +109,33 @@ export function MainMenu({
       </header>
       <div className="hub-play">
         <h1 className="fight-logo" aria-label="MyGO!!!!! FIGHTER">
-          <span>MyGO!!!!!</span>
-          <strong>FIGHTER</strong>
+          <svg aria-hidden="true" viewBox="0 0 400 160" fill="currentColor">
+            <text
+              x="3"
+              y="50"
+              textLength="186"
+              lengthAdjust="spacingAndGlyphs"
+              fontSize="60"
+            >
+              MyGO!!!!!
+            </text>
+            <path d="M206 47 392 33l-9 14H206zm6-11 106-19-9 11z" />
+            <text
+              x="0"
+              y="152"
+              textLength="396"
+              lengthAdjust="spacingAndGlyphs"
+              fontSize="112"
+            >
+              FIGHTER
+            </text>
+          </svg>
         </h1>
         <p className="hub-motto">武道馆当然要比武</p>
         <nav
           className="mode-rail"
           aria-label="对战模式"
-          onKeyDown={moveMenuFocus}
+          onKeyDown={(e) => moveMenuFocus(e)}
         >
           {modes.map((m, i) => (
             <button
@@ -125,7 +148,7 @@ export function MainMenu({
             >
               <span>{m.label}</span>
               <small aria-hidden="true">{m.en}</small>
-              <i aria-hidden="true">▸</i>
+              <i aria-hidden="true" />
             </button>
           ))}
         </nav>
@@ -135,7 +158,7 @@ export function MainMenu({
           <strong>{poster.name}</strong>
           <span>{poster.cast}</span>
         </div>
-        <nav aria-label="主视觉乐队">
+        <nav aria-label="主视觉乐队" onKeyDown={(e) => moveMenuFocus(e, true)}>
           {posters.map((p, i) => (
             <button
               key={p.name}

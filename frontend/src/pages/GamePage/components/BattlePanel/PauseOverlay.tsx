@@ -1,5 +1,6 @@
 import type { Assets } from "../../../../assets/objects/Assets";
-import { finishArtFor } from "../../functions/finishArtFor";
+import { soyoVictoryLine } from "../../functions/finishArtFor";
+import { FighterArtwork } from "../FighterArtwork";
 import { Button } from "../../../../components/ui/Button";
 import { teamSizeFor } from "../../../../game/battleRules";
 import type { GameView } from "../../objects/GameView";
@@ -29,7 +30,9 @@ export function PauseOverlay({
   const rules = view.config?.rules;
   const winner =
     finished && view.winner >= 0
-      ? (view.roundEnd?.fighters[view.winner] ?? view.fighters[view.winner])
+      ? (view.roundEnd?.finisher ??
+        view.roundEnd?.fighters[view.winner] ??
+        view.fighters[view.winner])
       : null;
   return (
     <div
@@ -38,28 +41,37 @@ export function PauseOverlay({
     >
       <section
         aria-label={finished ? "对战结果" : "暂停菜单"}
-        className="my-auto w-full max-w-lg bg-void p-5 text-ivory shadow-2xl sm:p-7 [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-4"
+        className="my-auto w-full max-w-lg [@media(max-height:500px)]:has-[.result-art]:grid-cols-[40%_1fr]! bg-void p-5 text-ivory shadow-2xl sm:p-7 [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-4"
       >
         {winner && (
           <div className="result-art">
-            <img
-              alt=""
-              src={finishArtFor(assets, winner, !!view.roundEnd?.finisher)}
+            <FighterArtwork
+              assets={assets}
+              fighter={winner}
+              result
+              ultimate={!!view.roundEnd?.finisher}
             />
           </div>
         )}
-        <div className="fight-menu-body">
-          <p className="menu-callout" aria-hidden="true">
+        <div
+          className={`fight-menu-body ${finished ? "[@media(max-height:500px)]:p-3!" : ""}`}
+        >
+          <p
+            className={`menu-callout ${finished ? "[@media(max-height:500px)]:text-3xl!" : ""}`}
+            aria-hidden="true"
+          >
             {finished ? (winner ? "WINNER" : "DRAW") : "PAUSE"}
           </p>
-          <p className="mb-2 text-xs font-semibold tracking-[.16em] text-muted">
+          <p
+            className={`mb-2 text-xs font-semibold tracking-[.16em] text-muted ${finished ? "[@media(max-height:500px)]:hidden" : ""}`}
+          >
             {finished
               ? "本场对战结束"
               : online
                 ? "联机对战 · 已暂停"
                 : "对战已暂停"}
           </p>
-          <h2 className="text-2xl font-black sm:text-3xl">
+          <h2 className="text-2xl font-black sm:text-3xl [@media(max-height:500px)]:text-lg!">
             {finished
               ? view.winner < 0
                 ? "不分胜负"
@@ -68,8 +80,13 @@ export function PauseOverlay({
                 ? "等待玩家重新连接"
                 : "暂停菜单"}
           </h2>
+          {winner?.character === 1 && (
+            <p className="mt-3 text-sm font-semibold tracking-wider text-gold [@media(max-height:500px)]:mt-1">
+              「{soyoVictoryLine}」
+            </p>
+          )}
           {finished && (
-            <div className="mt-4 flex items-center justify-between gap-3 py-3">
+            <div className="mt-4 flex items-center justify-between gap-3 py-3 [@media(max-height:500px)]:mt-1 [@media(max-height:500px)]:py-0">
               <span className="text-xs text-muted">
                 {teamSizeFor(view.config?.format) > 1 ? "剩余角色" : "回合比分"}
               </span>
@@ -94,7 +111,9 @@ export function PauseOverlay({
                     : "暂停已同步给所有玩家。"}
             </p>
           )}
-          <div className="mt-5 grid grid-cols-2 gap-2">
+          <div
+            className={`mt-5 grid grid-cols-2 gap-2 ${finished ? "[@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:[&>button]:px-1" : ""}`}
+          >
             <Button
               primary
               className="col-span-2"
@@ -120,7 +139,13 @@ export function PauseOverlay({
               </Button>
             )}
             <Button
-              className={finished || !host ? "col-span-2" : ""}
+              className={
+                finished
+                  ? "col-span-2 [@media(max-height:500px)]:col-span-1"
+                  : !host
+                    ? "col-span-2"
+                    : ""
+              }
               disabled={!runtime}
               onClick={() =>
                 online
@@ -134,7 +159,11 @@ export function PauseOverlay({
               {online ? "返回房间选人" : "重新选人"}
             </Button>
             <Button
-              className="col-span-2"
+              className={
+                finished
+                  ? "col-span-2 [@media(max-height:500px)]:col-span-1"
+                  : "col-span-2"
+              }
               disabled={!runtime}
               onClick={() => runtime?.returnToMenu()}
             >

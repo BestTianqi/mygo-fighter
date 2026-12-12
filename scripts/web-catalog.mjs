@@ -61,7 +61,7 @@ export function projectEdition(input, edition, cinema) {
   data.edition = edition;
   const lite = edition === "lite";
   const lookup = new Map(cinema.map((item) => [item.source, item]));
-  function change(scene) {
+  function change(scene, skill = false) {
     const src = scene.video ?? data[scene.videoRef];
     if (lite) delete scene.motionArt;
     if (!src) return;
@@ -71,6 +71,7 @@ export function projectEdition(input, edition, cinema) {
     if (lite) return;
     const entry = lookup.get(src);
     if (entry?.mode === "film" && entry.output) scene.video = entry.output;
+    else if (entry?.mode === "art" && skill) scene.video = src;
     else if (entry?.mode === "art") scene.motionArt = true;
     else throw new Error("Missing cinema review for " + src);
   }
@@ -79,7 +80,7 @@ export function projectEdition(input, edition, cinema) {
       ...Object.values(slots ?? {}),
       ...Object.values(variants ?? {}),
     ])
-      if (entry) change(entry);
+      if (entry) change(entry, true);
   delete data.soyoSuperVideo;
   if (lite) {
     delete data.ultimateFinishes;

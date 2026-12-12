@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { bandPortrait } from "../../../assets/bandArt";
+import { FighterArtwork } from "./FighterArtwork";
 import type { Assets } from "../../../assets/objects/Assets";
 import { schemeFor } from "../../../game/controls";
 import { ROSTER, MOVES } from "../../../game/engine";
@@ -21,8 +21,16 @@ function FighterWing({
 }) {
   const [stage, setStage] = useState(false);
   const profile = id === null ? null : ROSTER[id];
-  const scheme =
-    id === null ? null : schemeFor({ character: id, stageForm: stage });
+  const canPenguin = id === 2 && !!assets.showcaseArts?.[id]?.penguin;
+  const fighter =
+    id === null
+      ? null
+      : {
+          character: id,
+          stageForm: stage && !canPenguin,
+          penguin: stage && canPenguin,
+        };
+  const scheme = fighter && schemeFor(fighter);
   return (
     <aside
       className="fighter-wing"
@@ -32,14 +40,8 @@ function FighterWing({
       aria-label={label + " · " + (profile?.name ?? "待选")}
     >
       <div className="wing-image">
-        {id !== null ? (
-          <img
-            src={
-              bandPortrait(assets, id, stage ? "stage" : "normal")?.portrait ??
-              assets.characters[id].portrait
-            }
-            alt=""
-          />
+        {fighter ? (
+          <FighterArtwork assets={assets} fighter={fighter} />
         ) : (
           <span aria-hidden="true">?</span>
         )}
@@ -59,14 +61,14 @@ function FighterWing({
       </div>
       {active && id !== null && scheme && (
         <div className="wing-tools">
-          {assets.mujicaPortraits[id] && (
+          {(assets.mujicaPortraits[id] || canPenguin) && (
             <button
               type="button"
               aria-label="切换角色形态预览"
               aria-pressed={stage}
               onClick={() => setStage(!stage)}
             >
-              {stage ? "演出服" : "常态"} ⇄
+              {stage ? (canPenguin ? "凑企鹅" : "演出服") : "常态"} ⇄
             </button>
           )}
           <details>

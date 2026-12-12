@@ -97,7 +97,23 @@ for (const variant of ["full", "lite"]) {
     "transformMusic",
   ])
     assert.deepEqual(a[k], raw[k]);
-  atlasCheck(a, raw);
+  const { showcaseArts, ...otherAssets } = a;
+  atlasCheck(otherAssets, raw);
+  for (const [id, forms] of Object.entries(raw.ultimateFinishes)) {
+    assert.deepEqual(Object.keys(showcaseArts[id]), Object.keys(forms));
+    for (const url of Object.values(showcaseArts[id])) {
+      const image = await readFile(join(web, url.slice(1)));
+      assert.equal(image.toString("ascii", 8, 12), "WEBP");
+      const header = image.toString("ascii", 12, 16);
+      const width =
+        header === "VP8X"
+          ? image.readUIntLE(24, 3) + 1
+          : image.readUInt16LE(26) & 0x3fff;
+      assert(width >= 1280, "HD showcase for " + id);
+    }
+  }
+  assert.notEqual(showcaseArts[2].normal, showcaseArts[2].penguin);
+  assert.notEqual(a.finishArts[1], showcaseArts[1].normal);
   const refs = mediaUrls(a);
   const files = await readdir(join(web, "media"));
   assert.deepEqual(
@@ -139,7 +155,14 @@ for (const variant of ["full", "lite"]) {
       join(root, "assets/optimized-web/cinema/manifest.json"),
     );
     const clips = approved.entries.filter((row) => row.mode === "film");
-    assert.equal(films.length, clips.length);
+    const sourceSkills = mediaUrls(raw.memeSkills);
+    const originalSkills = new Set(
+      approved.entries
+        .filter((row) => row.mode === "art" && sourceSkills.has(row.source))
+        .map((row) => row.source),
+    );
+    assert.equal(films.length, clips.length + originalSkills.size);
+    for (const url of originalSkills) assert(refs.has(url));
     assert(clips.length > 0);
     for (const row of clips) {
       assert(refs.has(row.output) && !refs.has(row.source));
@@ -154,7 +177,12 @@ for (const variant of ["full", "lite"]) {
         const finish = a.ultimateFinishes[id][form];
         assert.equal(finish.voice, base.voice);
         assert.equal(finish.durationMs, base.durationMs);
-        assert.equal(finish.line, base.line);
+        assert.equal(
+          finish.line,
+          id === "1" ? "所以我要亲手结束它" : base.line,
+        );
+        if (id === "1") assert.equal(finish.art, a.finishArts[1]);
+        else if (id !== "0") assert.equal(finish.art, a.showcaseArts[id][form]);
         assert(finish.video || (finish.motionArt && finish.art));
       }
     }
@@ -269,10 +297,10 @@ for (const [id, forms] of Object.entries(raw.ultimateFinishes)) {
     );
     assert.equal(base.duration, lite.duration);
     assert.equal(base.duration, full.duration);
-    assert(full.video || full.backdrop);
+    assert(full.video && !full.backdrop);
     assert(!lite.video && !lite.videoRef && !lite.backdrop);
-    if (full.backdrop)
-      assert.equal(full.backdrop, editions.full.ultimateFinishes[id][form].art);
+    if (identity.penguin || identity.character >= 10)
+      assert.equal(full.video, base.video);
     const cast = { side: 0, id: 42, attack, elapsedMs: 600 };
     assert.equal(
       superStageTransition([cast], [full], "fighting").showVideo,
