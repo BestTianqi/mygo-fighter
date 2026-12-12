@@ -135,7 +135,7 @@ export async function prepareWebAssets(root = workspace, edition = "full") {
       throw new Error("Missing character close-ups");
     // Keep selection stills separate from the KO artwork and skill movies.
     input.previewCloseups = {};
-    for (const [id, focus] of [0.59, 0.39, 0.5].entries())
+    for (const [id, focus] of [0.59, 0.39].entries())
       input.previewCloseups[id] = { normal: { src: closeups.get(id), focus } };
     const portraits = await loadCatalog(
       join(optimized, "closeups/manifest.json"),

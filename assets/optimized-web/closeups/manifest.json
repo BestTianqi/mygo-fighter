@@ -3,6 +3,16 @@
   "entries": [
     {
       "character": 2,
+      "form": "normal",
+      "output": "/media/60c08c476cd4a16d5c1b.webp",
+      "sha256": "60c08c476cd4a16d5c1b724224632ebc65c37d6c5bf8964d36dba8ee0b0bb17a",
+      "bytes": 59070,
+      "focus": 0.63,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 13 (1080p) [05B83F4C].mkv",
+      "frame": 14375
+    },
+    {
+      "character": 2,
       "form": "penguin",
       "output": "/media/0053df09949c5657a499.webp",
       "sha256": "0053df09949c5657a4991082af1a98a18d275f0f372567e505ab48706a3511b6",
@@ -64,12 +74,12 @@
     {
       "character": 8,
       "form": "normal",
-      "output": "/media/c9e4532216909608b723.webp",
-      "sha256": "c9e4532216909608b72308f53b12ac975b9b75b796d18eac616a40490e41d352",
-      "bytes": 30902,
-      "focus": 0.55,
-      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
-      "frame": 13125
+      "output": "/media/2be253e9e807f5beac68.webp",
+      "sha256": "2be253e9e807f5beac68fb45fd84aeed47374555bdf71d0d102462d34992f1ee",
+      "bytes": 41628,
+      "focus": 0.51,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 20285
     },
     {
       "character": 9,
@@ -124,12 +134,12 @@
     {
       "character": 14,
       "form": "normal",
-      "output": "/media/682da71d95a0caf1bff7.webp",
-      "sha256": "682da71d95a0caf1bff771c5b5ee87c7a8e66f62db66d70551e5e0304c7afb45",
-      "bytes": 43494,
-      "focus": 0.5,
-      "source": "assets/meme-media/mewtype-super-scenes/nonoka-super-immediate.mp4",
-      "frame": 98
+      "output": "/media/c4e478898e5919a2e1e1.webp",
+      "sha256": "c4e478898e5919a2e1e1f64178b7e43ca4d55c048f571380a4a06e3cbe436dda",
+      "bytes": 80168,
+      "focus": 0.48,
+      "source": "assets/characters/mewtype/reference/nonoka-selection-restored.png",
+      "frame": 0
     },
     {
       "character": 15,
@@ -174,12 +184,12 @@
     {
       "character": 8,
       "form": "stage",
-      "output": "/media/71cfe399edf12cc487db.webp",
-      "sha256": "71cfe399edf12cc487db68c70dbf1814cc35767ea8973eaf9a46caf3e2b62557",
-      "bytes": 53366,
-      "focus": 0.61,
-      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 03 (1080p) [B2314323].mkv",
-      "frame": 30505
+      "output": "/media/c6266d9c3a65f7cced91.webp",
+      "sha256": "c6266d9c3a65f7cced91c65953099c588d78bd664b5c10f7258e1bb43f3435af",
+      "bytes": 64392,
+      "focus": 0.5,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 01 (1080p) [3A6F4B2C].mkv",
+      "frame": 7500
     },
     {
       "character": 9,

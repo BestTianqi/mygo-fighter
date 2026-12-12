@@ -131,6 +131,7 @@ for (const variant of ["full", "lite"]) {
   }
   assert.notEqual(showcaseArts[2].normal, showcaseArts[2].penguin);
   assert.notEqual(a.finishArts[1], showcaseArts[1].normal);
+  assert.notEqual(previewCloseups[2].normal.src, showcaseArts[2].normal);
   const refs = mediaUrls(a);
   const files = await readdir(join(web, "media"));
   assert.deepEqual(

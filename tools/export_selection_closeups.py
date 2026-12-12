@@ -15,6 +15,7 @@ DEST = ROOT / "assets/optimized-web/closeups"
 # Each crop is width, height, left, top in source pixels. Focus is the eye
 # midpoint in the final image, used when the selection panel becomes narrow.
 SHOTS = [
+    (2, "normal", "A13", 14375, .63, None),
     (2, "penguin", "assets/reference/tomori-penguin-reference.gif",
      1, .53, (256, 144, 8, 26)),
     (3, "normal", "M06", 12000, .44, None),
@@ -22,7 +23,7 @@ SHOTS = [
     (5, "normal", "M06", 14250, .52, None),
     (6, "normal", "A12", 31500, .50, (1664, 936, 152, 4)),
     (7, "normal", "A08", 29000, .51, None),
-    (8, "normal", "A08", 13125, .55, None),
+    (8, "normal", "M06", 20285, .51, (928, 522, 900, 0)),
     (9, "normal", "A08", 24000, .50, None),
     (10, "normal", "assets/meme-media/recordings/arale-p.mp4",
      40, .51, (448, 252, 116, 58)),
@@ -32,14 +33,15 @@ SHOTS = [
      54, .50, (448, 252, 148, 34)),
     (13, "normal", "assets/meme-media/selected-ultimate-backgrounds/yuno-super.mp4",
      24, .50, (544, 306, 88, 34)),
-    (14, "normal", "assets/meme-media/mewtype-super-scenes/nonoka-super-immediate.mp4",
-     98, .50, (736, 414, 184, 70)),
+    # Restored from research-mewtype/nonoka-p.mp4, frame 40, crop 256:144:258:64.
+    (14, "normal", "assets/characters/mewtype/reference/nonoka-selection-restored.png",
+     0, .48, None),
     (15, "normal", "assets/meme-media/viola-story/viola-ignition-cutin.mp4",
      71, .50, (512, 288, 24, 32)),
     (5, "stage", "A13", 32500, .50, (1152, 648, 272, 0)),
     (6, "stage", "A13", 29625, .50, (1536, 864, 194, 0)),
     (7, "stage", "A13", 30750, .46, None),
-    (8, "stage", "A03", 30505, .61, None),
+    (8, "stage", "A01", 7500, .50, (1376, 774, 272, 0)),
     (9, "stage", "A13", 36375, .50, (1088, 612, 620, 50)),
 ]
 
@@ -54,7 +56,7 @@ def episode(folder, key):
 
 def export(ffmpeg, episodes, character, form, key, frame, focus, crop):
     filters = []
-    if key.endswith((".mp4", ".gif")):
+    if key.endswith((".mp4", ".gif", ".png")):
         path = ROOT / key
         source = key
         seek = []

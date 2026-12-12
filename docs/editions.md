@@ -16,7 +16,7 @@ npm ci
 npm run build:toy
 ```
 
-在发布平台「上传文件」处选择下方一个 ZIP。无需再次压缩，也无需上传源码。
+在发布平台「上传文件」处选择下方一个 ZIP。无需再次压缩，也无需上传源码。另在「上传封面」选择 [爱音与素世对峙封面](../assets/ui/toy-publishing/TOY-cover-1200x900.jpg)，在「Toy 图标」选择 [奶龙爱音图标](../assets/ui/toy-publishing/TOY-icon-512.png)。两张发布图独立存放，不会计入游戏 ZIP。
 
 - `output/bilibili-toy/MyGO-Fighter-TOY-full.zip`
 - `output/bilibili-toy/MyGO-Fighter-TOY-lite.zip`
@@ -45,5 +45,5 @@ npm run build:editions
 
 1. 原始运行素材位于 `frontend/public`。修改图集后用 `python tools/optimize_web_assets.py` 重新排布和压缩，需安装 Pillow。动作帧保留原始宽高和足点，帧间保留透明间隔。
 2. 电影片段的来源、截取时间和校验值在 `assets/optimized-web/cinema/manifest.json`。重新转码使用 `python tools/pack_cinematics.py --input <审核目录>`，需安装 imageio-ffmpeg。审核目录含 `manifest.json` 的 `clips` 映射及 `clean/` 中按旧视频文件名保存的匹配母片。`ready` 使用高清片段，`unmatched` 出招保留原视频，击杀结算使用对应形态的动态原画。游戏音频仍使用独立音轨。选人近景与结算图独立配置。使用 `python tools/export_finish_stills.py --masters <审核目录>/clean` 从审核母片导出爱音和灯的常态近景及素世的结算特写。
-3. 使用 `python tools/export_selection_closeups.py <剧集父目录>` 补充选人特写。参数目录下应有 `mp4/` 和 `BanG Dream! Ave Mujica/`，其余镜头来自项目内视频和动图。`assets/optimized-web/closeups/manifest.json` 记录了角色、形态、原始帧号与横向焦点。
+3. 使用 `python tools/export_selection_closeups.py <剧集父目录>` 补充选人特写。参数目录下应有 `mp4/` 和 `BanG Dream! Ave Mujica/`，其余镜头来自项目内视频、动图和修复后的野乃花特写。灯的常态预览与结算使用不同镜头。`assets/optimized-web/closeups/manifest.json` 记录了角色、形态、原始帧号与横向焦点。
 4. 重新运行两个构建命令。大招的效果和判定只由共享内核控制，媒体分支不修改战斗状态。
