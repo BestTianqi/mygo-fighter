@@ -35,7 +35,7 @@ npm run build:editions
 `output/editions/` 包含两个可解压的项目 ZIP，内有前后端源码、构建脚本、部署网页、战斗模拟和运行素材。每个项目按解压后文件字节之和检查 50 MB 限制。原始编辑素材、Git 历史、Node.js、JDK、sbt 和安装后下载的依赖不计入发布项目。旧版离线整合包和开发仓库的磁盘占用会更大。
 
 - Windows 解压后打开 `Play.cmd`。其他平台在解压目录运行 `node scripts/play-local.mjs`。这只启动本机网页，无需安装 npm 依赖。
-- 局域网房主另需 JDK 21 和 sbt，使用 `start-lan.cmd` 或 `bash start-lan.sh`。战斗协议已更新为 36，服务器和网页需同步更新。
+- 局域网房主使用 `start-lan.cmd` 或 `bash start-lan.sh`。位于 `output/editions/` 的项目包自动复用开发仓库 `output/toolchain/` 中的 JDK 21 和 sbt，不修改系统的 Java 版本。若把包移到其他目录，可设置 `MYGO_TOOLCHAIN` 指向现有工具目录，或安装 JDK 21 和 sbt。其他玩家只需浏览器。战斗协议已更新为 36，服务器和网页需同步更新。
 - 项目包内 `frontend/dist` 保存唯一一份运行素材。重建前请保留这个目录。构建脚本按内容指纹还原字体和海报后再打包。更换项目包内素材时，在备份后修改。
 - 在开发仓库运行 `npm run check:editions` 可以重复验证两版的资源哈希、角色形态、动作帧锚点、语音时长、换人时的播放器释放和包体。
 

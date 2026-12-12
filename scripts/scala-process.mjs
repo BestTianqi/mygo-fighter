@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { javaEnvironment } from "./java.mjs";
+import { join } from "node:path";
+import { javaEnvironment, toolchainRoots } from "./java.mjs";
 
 // Both npm start and the Scala developer commands use the same toolchain.
 export function launchScala(
@@ -9,9 +9,9 @@ export function launchScala(
   { env: overrides = {}, detached = false } = {},
 ) {
   const env = { ...javaEnvironment(), ...overrides };
-  const toolchain = new URL("../output/toolchain/", import.meta.url);
-  const path = (name) => fileURLToPath(new URL(name, toolchain));
-  const portable = existsSync(path("sbt-launch.jar"));
+  const roots = toolchainRoots();
+  const portable = roots.find((dir) => existsSync(join(dir, "sbt-launch.jar")));
+  const path = (name) => join(portable ?? roots[0], name);
   // Packaging (makePom) still uses Ivy even when dependency downloads use
   // Coursier. Windows profiles may deny Ivy's default ~/.ivy2 lock file.
   const ivyHome = path("ivy");

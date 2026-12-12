@@ -70,6 +70,12 @@ function Stop-TrackedServices {
         $commandLine = Get-ProcessCommandLine -ProcessId $serverProcessId
         if (-not $commandLine) { continue }
         if (-not $commandLine.Contains($mainClass)) { continue }
+        # The launcher must distinguish a requested shutdown from a failed JVM.
+        if ($stopped -eq 0) {
+            $service | Add-Member -NotePropertyName stopRequested -NotePropertyValue $true -Force
+            # Keep the array shape in Windows PowerShell 5.1 (no value/Count wrapper).
+            ConvertTo-Json -InputObject @($services) | Set-Content -LiteralPath $Path -Encoding Ascii
+        }
         $stopped++
         Stop-Process -Id $serverProcessId -ErrorAction SilentlyContinue
     }

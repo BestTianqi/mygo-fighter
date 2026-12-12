@@ -149,7 +149,7 @@ for (const edition of ["full", "lite"]) {
 
 Windows 解压后双击 Play.cmd。macOS 和 Linux 可以在本目录运行 \`node scripts/play-local.mjs\`。请先安装 Node.js 22.12 或 24 LTS。本地游戏无需安装 npm 依赖。保留启动窗口，Ctrl+C 结束。联机菜单可进入公网服务。
 
-局域网房主请在安装 JDK 21 和 sbt 的电脑上运行 start-lan.cmd 或 start-lan.sh。首次启动会联网安装开发和 JVM 依赖。其他人通过房主提供的网址进入，所有玩家使用同一版协议。关闭房间服务可使用 stop-lan.cmd。
+局域网房主运行 start-lan.cmd 或 bash start-lan.sh。项目包在开发仓库 output/editions 下时会自动复用主项目 output/toolchain 中的 JDK 21 和 sbt。移到其他目录时可用 MYGO_TOOLCHAIN 指向该工具目录，或在系统中安装 JDK 21 和 sbt。首次启动会联网安装开发和 JVM 依赖。其他人通过房主提供的网址进入，所有玩家使用同一版协议。关闭房间服务可使用 stop-lan.cmd。
 
 ${edition === "full" ? "保留出招和击杀演出。已匹配的镜头取自高清原片，其他镜头使用角色动态原画。" : "关闭大招视频和奥义终结，保留技能、伤害、语音与对战计时。"}
 移动和跳跃使用 WASD，J 普攻、K 重击、L 瞬移、U I O 技能、H 变身、P 大招。完整招式请在游戏内打开招式表。

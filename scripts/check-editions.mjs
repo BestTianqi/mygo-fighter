@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { evaluate } from "./kernel.mjs";
 import { mediaUrls } from "./web-catalog.mjs";
 
@@ -55,6 +55,20 @@ const editions = {};
 for (const variant of ["full", "lite"]) {
   const folder = join(root, "output/editions/MyGO-Fighter-" + variant);
   const web = join(folder, "frontend/dist");
+  const { toolchainRoots } = await import(
+    pathToFileURL(join(folder, "scripts", "java.mjs"))
+  );
+  const ownTools = join(folder, "output/toolchain");
+  const sharedTools = join(root, "output/toolchain");
+  assert.deepEqual(toolchainRoots(undefined, ""), [ownTools, sharedTools]);
+  const detached = join(root, "output", "other", variant);
+  assert.deepEqual(toolchainRoots(detached, ""), [
+    join(detached, "output/toolchain"),
+  ]);
+  assert.deepEqual(toolchainRoots(detached, sharedTools), [
+    join(detached, "output/toolchain"),
+    sharedTools,
+  ]);
   const bundle = await read(join(folder, "edition.json"));
   assert.equal(bundle.edition, variant);
   for (const [path, name] of Object.entries(bundle.imports)) {

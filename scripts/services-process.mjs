@@ -287,10 +287,12 @@ export async function waitForJson(url, accept, options = {}) {
 export function requireFreePort(
   port,
   message = `Port ${port} is already in use.`,
+  host = "127.0.0.1",
 ) {
   return new Promise((resolve, reject) => {
     const server = createServer();
     server.once("error", () => reject(new Error(message)));
-    server.listen(port, "0.0.0.0", () => server.close(() => resolve()));
+    // On Windows a wildcard bind can succeed even though loopback is taken.
+    server.listen(port, host, () => server.close(() => resolve()));
   });
 }

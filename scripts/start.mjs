@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,7 @@ import {
   roomsPort,
   runStage,
   serviceEnvironments,
+  servicesFile,
   stagedLibraries,
   startService,
   waitForJson,
@@ -91,20 +92,23 @@ if (running?.app === "mygo-scala" && running.ok) {
   addresses(true);
   process.exit(0);
 }
-await requireFreePort(
-  port,
-  `Port ${port} is already in use. Close that server or set PORT to another port.`,
-);
-for (const [role, rolePort] of [
-  ["lobby", lobbyPort],
-  ["rooms", roomsPort],
-]) {
-  if (rolePort === port) continue;
-  await requireFreePort(
-    rolePort,
-    `Port ${rolePort} (${role}) is already in use. Close the old server before starting the three services.`,
-  );
+async function checkPorts() {
+  if (port === lobbyPort || port === roomsPort)
+    throw new Error("PORT conflicts with an internal service port.");
+  const busy = `Port ${port} is already in use. Close that server or set PORT to another port.`;
+  await requireFreePort(port, busy, host);
+  if (host === "0.0.0.0") await requireFreePort(port, busy);
+  for (const [role, rolePort] of [
+    ["lobby", lobbyPort],
+    ["rooms", roomsPort],
+  ]) {
+    await requireFreePort(
+      rolePort,
+      `Port ${rolePort} (${role}) is already in use. Close the old server before starting the three services.`,
+    );
+  }
 }
+await checkPorts();
 if (
   !existsSync(new URL("../frontend/dist/index.html", import.meta.url)) ||
   !existsSync(
@@ -123,6 +127,8 @@ console.log(
     : "Building the staged Scala backend (the first build can take a while)...",
 );
 await runStage();
+// A second launcher may have claimed these ports during a long first build.
+await checkPorts();
 if ((await stagedLibraries()).length === 0)
   throw new Error(
     "sbt Universal/stage did not produce jars in backend/target/universal/stage/lib.",
@@ -191,6 +197,19 @@ try {
   throw error;
 }
 
+function requestedStop(pid) {
+  if (process.platform !== "win32" || !pid) return false;
+  try {
+    const records = JSON.parse(readFileSync(servicesFile, "utf8"));
+    return records.some(
+      (record) => record.pid === pid && record.stopRequested === true,
+    );
+  } catch (error) {
+    // The stop script may already have finished its cleanup.
+    return error.code === "ENOENT";
+  }
+}
+
 for (const service of services) {
   let handled = false;
   const stopped = (detail) => {
@@ -199,6 +218,10 @@ for (const service of services) {
     remaining -= 1;
     if (shuttingDown) {
       finishIfStopped();
+      return;
+    }
+    if (requestedStop(service.child.pid)) {
+      beginShutdown(0);
       return;
     }
     console.error(
