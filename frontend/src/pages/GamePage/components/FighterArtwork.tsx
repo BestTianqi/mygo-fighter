@@ -3,6 +3,7 @@ import type { Assets } from "../../../assets/objects/Assets";
 import type { FighterIdentity } from "../../../game/objects/Fighter";
 import {
   finishArtFor,
+  isTwoShotResult,
   resultFocusFor,
   showcaseArtFor,
 } from "../functions/finishArtFor";
@@ -32,6 +33,7 @@ export function FighterArtwork({
     <span
       className="fighter-art"
       data-closeup={!!preview || result}
+      data-two-shot={result && isTwoShotResult(fighter) ? true : undefined}
       style={
         {
           "--focus": preview?.focus ?? resultFocusFor(assets, fighter),

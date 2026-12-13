@@ -432,6 +432,16 @@
   top: 50%;
   translate: 0 -50%;
 }
+/* Keep both faces in view when the result card is wide or the arena is tall. */
+.fighter-art[data-two-shot] img {
+  top: 0;
+  translate: none;
+}
+@media (orientation: portrait) {
+  [data-finish-foreground] img[data-two-shot] {
+    max-height: 92cqw;
+  }
+}
 /* Leave the lower part of tall cards for names and controls, so both eyes
    remain visible even for a very tight 16:9 shot. */
 @media (min-width: 851px) {
@@ -1120,6 +1130,9 @@
   }
   .result-art {
     min-height: clamp(70px, 18vh, 150px);
+  }
+  .result-art:has([data-two-shot]) {
+    min-height: min(40vw, 32vh);
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {

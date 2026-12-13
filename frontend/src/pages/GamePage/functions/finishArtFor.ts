@@ -5,6 +5,11 @@ import { ultimateFinishFor } from "./ultimateFinishFor";
 
 export const soyoVictoryLine = "所以我要亲手结束它";
 
+/** Mortis and Mutsumi share a frame, with Mutsumi's eyes near the top. */
+export function isTwoShotResult(fighter: FighterIdentity) {
+  return fighter.character === 8 && !!fighter.stageForm;
+}
+
 export function resultFocusFor(assets: Assets, fighter: FighterIdentity) {
   const form = fighter.stageForm
     ? "stage"

@@ -3,6 +3,7 @@ import { teamSizeFor } from "../../../../game/battleRules";
 import { ROSTER, ROUND_END_TIMING } from "../../../../game/engine";
 import {
   finishArtFor,
+  isTwoShotResult,
   resultFocusFor,
   soyoVictoryLine,
 } from "../../functions/finishArtFor";
@@ -100,6 +101,7 @@ export function FinishOverlay({
         {winner && (
           <img
             src={finishArt}
+            data-two-shot={isTwoShotResult(winner) || undefined}
             alt={`${ROSTER[winner.character].name} · 获胜`}
             draggable={false}
             className={`absolute inset-y-0 h-full w-[69%] object-cover [mask-image:linear-gradient(to_right,black_69%,transparent)] transition-transform ease-linear motion-reduce:transition-none portrait:h-[67%] portrait:w-full portrait:[mask-image:linear-gradient(to_bottom,black_73%,transparent)] ${left ? "left-0" : "right-0"}`}
