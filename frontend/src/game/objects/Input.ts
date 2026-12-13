@@ -6,6 +6,7 @@ export const actions = [
   "light",
   "heavy",
   "blink",
+  "dash",
   "skill1",
   "skill2",
   "skill3",
@@ -20,7 +21,6 @@ export type Input = Partial<
   Record<
     | Action
     | "guard"
-    | "dash"
     | "special"
     | "wave"
     | "throw"

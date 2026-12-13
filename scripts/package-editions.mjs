@@ -153,7 +153,7 @@ Windows 解压后双击 Play.cmd。macOS 和 Linux 可以在本目录运行 \`no
 局域网房主运行 start-lan.cmd 或 bash start-lan.sh。项目包在开发仓库 output/editions 下时会自动复用主项目 output/toolchain 中的 JDK 21 和 sbt。移到其他目录时可用 MYGO_TOOLCHAIN 指向该工具目录，或在系统中安装 JDK 21 和 sbt。首次启动会联网安装开发和 JVM 依赖。其他人通过房主提供的网址进入，所有玩家使用同一版协议。关闭房间服务可使用 stop-lan.cmd。
 
 ${edition === "full" ? "保留出招和击杀演出。终结演出使用与语音对应的原片，胜利图使用角色近景。" : "关闭大招视频和奥义终结，保留技能、伤害、语音与对战计时。"}
-移动和跳跃使用 WASD，J 普攻、K 重击、L 瞬移、U I O 技能、H 变身、P 大招。完整招式请在游戏内打开招式表。
+移动和跳跃使用 WASD，J 普攻、K 重击、L 冲刺、U I O 技能、H 变身、P 大招。完整招式请在游戏内打开招式表。
 
 前端项目位于 frontend/src，共享战斗内核位于 frontend/src/game，Scala 联机源码位于 backend/src/main/scala。frontend/dist 是可直接部署的完整网页，也提供此精简项目的唯一一套运行素材。在重新编译前请勿清除它。修改代码后运行 npm ci、npm run check、npm run build，构建脚本会在重建前暂存素材，并从网页目录恢复海报和字体的源码路径。
 

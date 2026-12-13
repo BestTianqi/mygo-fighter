@@ -1,7 +1,7 @@
 export type TouchAction =
   | "light"
   | "heavy"
-  | "blink"
+  | "dash"
   | "skill1"
   | "skill2"
   | "skill3"

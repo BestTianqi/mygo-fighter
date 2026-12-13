@@ -1,187 +1,190 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Assets } from "../../../../assets/objects/Assets";
+import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
 import { KEYS1, schemeFor } from "../../../../game/controls";
+import { MOVES } from "../../../../game/combatData";
 import type { BattleRules } from "../../../../game/objects/BattleRules";
 import type { FighterIdentity } from "../../../../game/objects/Fighter";
 import type { TouchInput } from "../../runtime/input/InputController";
-import { touchActionArtworkFor } from "./functions/touchActionArtworkFor";
+import { touchActionIconFor } from "./functions/touchActionIconFor";
 import type { TouchAction } from "./objects/TouchAction";
 import { TouchActionIcon } from "./TouchActionIcon";
 import { TouchAttackButton } from "./TouchAttackButton";
 import { TouchStick } from "./TouchStick";
 
-function TouchKey({
-  code,
-  label,
-  input,
-  className = "",
-  children,
-  disabled = false,
-}: {
-  code: string;
-  label: string;
-  input: TouchInput;
-  className?: string;
-  children: ReactNode;
-  disabled?: boolean;
-}) {
-  const [pressed, setPressed] = useState(false);
-  const pointers = useRef(new Set<number>());
-  const release = () => {
-    pointers.current.clear();
-    setPressed(false);
-    input.release(code);
-  };
-  useEffect(() => {
-    window.addEventListener("blur", release);
-    const hidden = () => {
-      if (document.hidden) release();
-    };
-    document.addEventListener("visibilitychange", hidden);
-    return () => {
-      window.removeEventListener("blur", release);
-      document.removeEventListener("visibilitychange", hidden);
-      input.release(code);
-    };
-  }, [input, code]);
-  useEffect(() => {
-    if (disabled) release();
-  }, [disabled, input, code]);
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      aria-label={label}
-      aria-pressed={pressed}
-      onContextMenu={(event) => event.preventDefault()}
-      onPointerDown={(event) => {
-        event.preventDefault();
-        event.currentTarget.setPointerCapture(event.pointerId);
-        pointers.current.add(event.pointerId);
-        setPressed(true);
-        input.press(code, true);
-      }}
-      onPointerUp={(event) => {
-        pointers.current.delete(event.pointerId);
-        if (pointers.current.size === 0) release();
-      }}
-      onPointerCancel={release}
-      onLostPointerCapture={(event) => {
-        pointers.current.delete(event.pointerId);
-        if (pointers.current.size === 0) release();
-      }}
-      className={`pointer-events-auto absolute aspect-square touch-none overflow-hidden rounded-full bg-panel/90 outline-none backdrop-blur-sm transition-[scale,filter,box-shadow] select-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-35 disabled:grayscale [-webkit-touch-callout:none] ${
-        pressed ? "brightness-150" : "brightness-100"
-      } ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-// The three skills arc around J/K; P stays on the right and H keeps its own slot.
-const actions: {
-  action: Exclude<TouchAction, "light" | "heavy" | "blink">;
-  label: string;
-  position: string;
-}[] = [
+type KeyAction = Exclude<TouchAction, "light" | "heavy">;
+const keys = [
   {
     action: "skill1",
     label: "技能一",
-    position: "left-[13.5%] top-[65%] w-[24%]",
+    position: "left-[30%] top-[54%] w-[max(21%,44px)]",
   },
   {
     action: "skill2",
     label: "技能二",
-    position: "left-[23.5%] top-[37.27%] w-[24%]",
+    position: "left-[49%] top-[34%] w-[max(21%,44px)]",
   },
   {
     action: "skill3",
     label: "技能三",
-    position: "left-[53%] top-[27.27%] w-[24%]",
-  },
-  {
-    action: "super",
-    label: "大招",
-    position: "left-[85.5%] top-[44.55%] w-[28%]",
+    position: "left-[69.5%] top-[21%] w-[max(21%,44px)]",
   },
   {
     action: "transform",
     label: "变身",
-    position: "left-[82.5%] top-[10.91%] w-[22%]",
+    position: "left-[22%] top-[21%] w-[max(19%,44px)] [--rim:#d2a6ff]",
   },
-];
+  {
+    action: "super",
+    label: "奥义",
+    position: "left-[88.5%] top-[38%] w-[23%] [--rim:#ffda74]",
+  },
+  {
+    action: "dash",
+    label: "冲刺",
+    position: "left-[18%] top-[83%] w-[24%] [--rim:#6aebff]",
+  },
+] as const satisfies readonly {
+  action: KeyAction;
+  label: string;
+  position: string;
+}[];
 
-export function TouchControls({
-  assets,
+function TouchKey({
+  action,
+  label,
+  position,
+  moveKey,
+  input,
+  disabled,
+}: {
+  action: KeyAction;
+  label: string;
+  position: string;
+  moveKey?: string;
+  input: TouchInput;
+  disabled: boolean;
+}) {
+  const [pressed, setPressed] = useState(false);
+  const pointers = useRef(new Set<number>());
+  const code = KEYS1[action];
+  const keyName = code.slice(3);
+  const move = moveKey ? MOVES[moveKey] : undefined;
+  function release() {
+    if (!pointers.current.size) return;
+    pointers.current.clear();
+    setPressed(false);
+    input.release(code);
+  }
+  function end(event: PointerEvent<HTMLButtonElement>) {
+    if (!pointers.current.has(event.pointerId)) return;
+    if (pointers.current.size === 1) release();
+    else pointers.current.delete(event.pointerId);
+  }
+  useEffect(() => {
+    const hidden = () => {
+      if (document.hidden) release();
+    };
+    window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", hidden);
+      release();
+    };
+  }, [input, code]);
+  useEffect(() => {
+    if (disabled) release();
+  }, [disabled]);
+  const skill = action.startsWith("skill");
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-pressed={pressed}
+      aria-label={label}
+      aria-description={move?.name ?? "向当前方向冲刺"}
+      aria-keyshortcuts={keyName}
+      data-action={action}
+      onContextMenu={(e) => e.preventDefault()}
+      onPointerDown={(event) => {
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        pointers.current.add(event.pointerId);
+        if (pointers.current.size === 1) {
+          setPressed(true);
+          input.press(code, true);
+        }
+      }}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
+      className={`pointer-events-auto absolute aspect-square -translate-x-1/2 -translate-y-1/2 touch-none rounded-full border-2 border-[var(--rim)] bg-[radial-gradient(ellipse_at_50%_110%,color-mix(in_srgb,var(--rim)_36%,transparent),transparent_73%)] bg-[#101828de] text-white shadow-[0_0_0_2px_#0b111bc7,inset_0_0_0_2px_#080e18a6,0_3px_6px_#05091e66] transition-[scale,filter] duration-75 outline-none select-none [container-type:inline-size] [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-white disabled:opacity-35 disabled:grayscale aria-pressed:scale-90 aria-pressed:brightness-150 ${position}`}
+    >
+      <TouchActionIcon action={touchActionIconFor(action, move)} />
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 bottom-[6%] font-black leading-none text-[var(--rim)] text-shadow-sm text-shadow-black ${skill ? "text-[clamp(11px,26cqw,17px)] italic" : "text-[clamp(9px,18cqw,13px)]"}`}
+      >
+        {skill ? keyName : keyName + " " + label}
+      </span>
+    </button>
+  );
+}
+
+// Keep the same thumb positions across forms, even if H is unavailable.
+export const TouchControls = memo(function TouchControls({
   input,
   fighter,
   rules,
   interactionKey = "",
 }: {
-  assets: Assets;
   input: TouchInput;
   fighter: FighterIdentity;
   rules?: BattleRules;
   interactionKey?: string;
 }) {
-  const art = useMemo(() => {
-    const forAction = (action: TouchAction) =>
-      touchActionArtworkFor(assets, fighter, action);
-    return {
-      light: forAction("light"),
-      heavy: forAction("heavy"),
-      blink: forAction("blink"),
-      skill1: forAction("skill1"),
-      skill2: forAction("skill2"),
-      skill3: forAction("skill3"),
-      super: forAction("super"),
-      transform: forAction("transform"),
-    };
-  }, [assets, fighter.character, !!fighter.penguin, !!fighter.stageForm]);
-  const canTransform = !!schemeFor(fighter).transform;
+  const scheme = schemeFor(fighter);
+  const moveKeys = {
+    skill1: scheme.base[0],
+    skill2: scheme.base[1],
+    skill3: scheme.base[2],
+    transform: scheme.transform,
+    super: scheme.super,
+    dash: undefined,
+  };
   const gestureKey = `${fighter.character}:${!!fighter.penguin}:${!!fighter.stageForm}:${interactionKey}`;
   return (
     <div
-      className="pointer-events-none relative grid w-full grid-cols-[minmax(96px,1fr)_clamp(200px,55vw,250px)] items-end gap-2 touch-none select-none [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-[minmax(96px,1fr)_200px]"
       role="group"
       aria-label="触屏操作"
+      className="pointer-events-none flex w-full touch-none items-end justify-between font-[family-name:var(--fight-ui)] select-none"
     >
-      <TouchStick input={input} />
-      <TouchKey
-        code={KEYS1.blink}
-        label="瞬移"
-        input={input}
-        className="bottom-0 left-[calc(clamp(96px,26vw,160px)+0.5rem)] w-11 landscape:left-[calc(clamp(96px,36dvh,160px)+0.5rem)]"
+      <TouchStick input={input} interactionKey={interactionKey} />
+      <div
+        key={gestureKey}
+        role="group"
+        aria-label="攻击与技能"
+        className="relative aspect-[25/18] w-[min(68%,316px)] shrink-0 [--rim:#c2eaff] landscape:w-[clamp(210px,min(37vw,68dvh),336px)]"
       >
-        <TouchActionIcon artwork={art.blink} />
-      </TouchKey>
-      <div className="relative aspect-[10/11] w-full" aria-label="攻击与技能">
-        <TouchAttackButton
-          input={input}
-          light={art.light}
-          heavy={art.heavy}
-          disabled={!!rules?.disableNormals}
-          interactionKey={gestureKey}
-        />
-        {actions
-          .filter(({ action }) => action !== "transform" || canTransform)
-          .map(({ action, label, position }) => (
+        <TouchAttackButton input={input} disabled={!!rules?.disableNormals} />
+        {keys.map((key) => {
+          const { action } = key;
+          if (action === "transform" && !scheme.transform) return null;
+          return (
             <TouchKey
               key={action}
-              code={KEYS1[action]}
-              label={label}
+              {...key}
               input={input}
+              moveKey={moveKeys[action]}
               disabled={
-                (action === "super" && rules?.disableSupers) ||
-                (action === "transform" && rules?.disableTransform)
+                !!(
+                  (action === "super" && rules?.disableSupers) ||
+                  (action === "transform" && rules?.disableTransform)
+                )
               }
-              className={`-translate-x-1/2 -translate-y-1/2 ${position}`}
-            >
-              <TouchActionIcon artwork={art[action]} />
-            </TouchKey>
-          ))}
+            />
+          );
+        })}
       </div>
     </div>
   );
-}
+});

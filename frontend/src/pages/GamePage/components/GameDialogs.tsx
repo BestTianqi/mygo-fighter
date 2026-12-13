@@ -35,7 +35,7 @@ export function GameDialogs({
             <h3 className="mb-2 font-bold text-ember">1P · 单人 / 联机</h3>
             <p className="text-sm leading-8 text-ivory">
               A / D 移动 · W 跳跃 · S 蹲下
-              <br />J 普攻三连 · K 重击 · L 瞬移
+              <br />J 普攻三连 · K 重击 · L 冲刺 · 后退防御
               <br />U / I / O 三个基础技能
               <br />H 变身（灯 / Mujica） · P 大招
             </p>
@@ -45,7 +45,7 @@ export function GameDialogs({
             <p className="text-sm leading-8 text-ivory">
               方向键移动、跳跃与蹲下
               <br />
-              小键盘 1 攻击 · 2 重击 · 3 瞬移
+              小键盘 1 攻击 · 2 重击 · 3 冲刺
               <br />4 / 5 / 6 技能 · 7 变身（灯 / Mujica） · 8 大招
             </p>
           </section>
@@ -53,7 +53,11 @@ export function GameDialogs({
         <section className="mt-3 bg-silver/6 px-4 py-3 text-sm leading-7 text-ivory">
           <h3 className="font-bold">触屏操作</h3>
           <p>
-            左侧摇杆控制移动、跳跃与蹲下。右侧攻击键轻点普攻、长按重击，其余图示按钮施放技能；可同时按住方向与技能。
+            左侧摇杆左右移动，上推跳跃，下推蹲下。向对手反方向拉住防御，斜后下防下段。
+          </p>
+          <p>
+            右侧拳头键轻点普攻，按住 0.3 秒出重击。L 冲刺。按住方向再点 U、I、O
+            可出方向技。H 变身，P 奥义。
           </p>
         </section>
         <div className="mt-4 divide-y divide-line text-sm leading-7 text-muted">
@@ -66,8 +70,8 @@ export function GameDialogs({
               使用扩展技能，具体见角色招式表。
             </p>
             <p className="mt-2">
-              W 可二段跳，↓＋W 穿台。L
-              地空瞬移消耗10共鸣，冷却0.6秒。连按J三段普攻，命中可取消衔接技能与大招。
+              W 可二段跳，↓＋W 穿台。L 可在地面或空中冲刺，冷却 0.6 秒，默认消耗
+              10 共鸣。连按J三段普攻，命中可取消衔接技能与大招。
             </p>
           </details>
           <details className="py-3">

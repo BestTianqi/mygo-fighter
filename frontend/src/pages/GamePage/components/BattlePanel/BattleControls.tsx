@@ -216,7 +216,7 @@ export function BattleToolbar({
       </nav>
       <p className="mt-3 text-center text-xs leading-6 text-muted">
         {view.lastMove ||
-          `AD 移动 · W 跳跃${view.config?.rules?.disableNormals ? "" : " · J/K 攻击"} · L 瞬移 · U/I/O 技能${canTransform ? " · H 变身" : ""}${view.config?.rules?.disableSupers ? "" : " · P 大招"}`}
+          `AD 移动 · W 跳跃${view.config?.rules?.disableNormals ? "" : " · J/K 攻击"} · L 冲刺 · U/I/O 技能${canTransform ? " · H 变身" : ""}${view.config?.rules?.disableSupers ? "" : " · P 大招"}`}
       </p>
       {(view.error || view.network.error) && (
         <p role="alert" className="mt-3 text-center text-xs text-ember">

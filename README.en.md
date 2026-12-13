@@ -75,7 +75,7 @@ The [AliCloud Beijing server](https://mygo-123-57-149-254.sslip.io/) has its own
 | Jump / crouch             | W / S             | ↑ / ↓                   |
 | Three-hit light chain     | J                 | Numpad 1                |
 | Heavy attack              | K                 | Numpad 2                |
-| Blink                     | L                 | Numpad 3                |
+| Dash                      | L                 | Numpad 3                |
 | Base skills               | U / I / O         | Numpad 4 / 5 / 6        |
 | Transform, when available | H                 | Numpad 7                |
 | Super                     | P                 | Numpad 8                |
@@ -91,7 +91,7 @@ Mujica's **H transformation** costs 50 resonance and lasts 20 seconds. It releas
 
 Desktop, phone and tablet battles default to an arena filling the available viewport. Clicking **登台对战**, **准备开战**, or **继续对战** requests browser fullscreen within that player gesture. **Esc** or the floating **退出** button leaves fullscreen. The pause menu provides restart, character selection, help, moves and audio controls. Leaving battle releases the orientation lock and exits browser fullscreen. Fullscreen requests can be declined by browser policy; gameplay remains available in the viewport layout.
 
-Touch devices use a sliding left thumb stick (left/right movement, up to jump, down to crouch, including diagonals) and square right-hand attack, skill, super and transformation buttons. The stick and attacks support simultaneous fingers, and pointer cancellation, lost capture and switching apps release held controls. Notches and home indicators receive safe-area padding. Portrait and landscape remain playable; landscape gives the largest arena. The measured **ms RTT** remains visible during online play even with the toolbar hidden; local matches say they have no network delay, and connection loss or stalled updates have explicit status messages.
+The left stick moves, jumps and crouches. Hold back to block or down-back to block low. Tap the fist for J, or hold it for 300 ms for K. Use L to dash, U/I/O for skills, H to transform and P for the ultimate. Direction and attack inputs support simultaneous fingers. Cancelling a touch, losing capture or switching apps releases held controls. Notches and home indicators receive safe-area padding. Portrait and landscape remain playable; landscape gives the largest arena. The measured **ms RTT** remains visible during online play even with the toolbar hidden; local matches say they have no network delay, and connection loss or stalled updates have explicit status messages.
 
 Browsers exposing the Fullscreen API are asked to hide navigation UI and, on touch devices, lock landscape. Some mobile browsers do not allow this. The app supplies a relative-path web manifest with `display: standalone` and Apple web-app metadata: choose **Add to Home Screen / 添加到主屏幕** from the browser menu and launch that installed shortcut to play without the browser toolbar, where supported. A compact hint appears when fullscreen is unavailable. This does not provide offline play. There is no reliable web-page command to forcibly remove every browser's toolbar. See [Fullscreen API requirements](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen) and [manifest display modes](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/display).
 

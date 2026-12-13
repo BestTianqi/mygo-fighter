@@ -1,4 +1,4 @@
-import { type RefObject } from "react";
+import { type RefObject, useMemo } from "react";
 import type { Assets } from "../../../../assets/objects/Assets";
 import { schemeFor } from "../../../../game/controls";
 import { bandFor } from "../../../../game/bands";
@@ -37,12 +37,16 @@ export function BattlePanel({
   mobile: boolean;
 }) {
   const localFighter = view.fighters[view.network.room ? view.network.side : 0];
-  const localBand = bandFor(localFighter?.character ?? 0).id;
-  const localIdentity = {
-    character: localFighter?.character ?? 0,
-    penguin: localBand === "mygo" && !!localFighter?.transformed,
-    stageForm: localBand === "mujica" && !!localFighter?.transformed,
-  };
+  const character = localFighter?.character ?? 0;
+  const transformed = !!localFighter?.transformed;
+  const localIdentity = useMemo(() => {
+    const band = bandFor(character).id;
+    return {
+      character,
+      penguin: band === "mygo" && transformed,
+      stageForm: band === "mujica" && transformed,
+    };
+  }, [character, transformed]);
   const canTransform =
     !!schemeFor(localIdentity).transform &&
     !view.config?.rules?.disableTransform;
@@ -156,13 +160,12 @@ export function BattlePanel({
       {mobile &&
         view.screen === "battle" &&
         !view.paused &&
-        view.phase !== "finished" &&
+        (view.phase === "ready" || view.phase === "fighting") &&
         !view.dialog && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-linear-to-t from-void/85 via-void/35 to-transparent pt-14 landscape:bg-none landscape:pt-0">
             <div className="pointer-events-none pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.375rem,env(safe-area-inset-bottom))]">
               {runtime && (
                 <TouchControls
-                  assets={assets}
                   interactionKey={`${view.round}:${view.phase}:${view.paused}`}
                   input={runtime.input}
                   fighter={localIdentity}

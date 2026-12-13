@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { KEYS1 } from "../../../../game/controls";
 import type { TouchInput } from "../../runtime/input/InputController";
-import type { TouchActionArtwork } from "./objects/TouchActionArtwork";
 import { TouchActionIcon } from "./TouchActionIcon";
 
 const HOLD_MS = 300;
@@ -10,16 +9,10 @@ type AttackGesture = "idle" | "pending" | "heavy";
 /** A tap sends one J pulse; a hold sends K once and never also sends J. */
 export function TouchAttackButton({
   input,
-  light,
-  heavy,
   disabled,
-  interactionKey,
 }: {
   input: TouchInput;
-  light: TouchActionArtwork;
-  heavy: TouchActionArtwork;
   disabled: boolean;
-  interactionKey: string;
 }) {
   const [phase, setPhase] = useState<AttackGesture>("idle");
   const gesture = useRef<AttackGesture>("idle");
@@ -57,7 +50,7 @@ export function TouchAttackButton({
       document.removeEventListener("visibilitychange", hidden);
       finish(false, false);
     };
-  }, [input, interactionKey]);
+  }, [input]);
   useEffect(() => {
     if (disabled) finish(false);
   }, [disabled, input]);
@@ -96,19 +89,40 @@ export function TouchAttackButton({
         if (!pointers.current.delete(event.pointerId)) return;
         if (!pointers.current.size) finish(false);
       }}
-      className={`pointer-events-auto absolute left-[77%] top-[78.64%] aspect-square w-[44%] -translate-x-1/2 -translate-y-1/2 touch-none overflow-hidden rounded-full bg-crimson/90 outline-none transition-[filter] select-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-35 disabled:grayscale [-webkit-touch-callout:none] ${
-        phase === "heavy"
-          ? "brightness-125"
-          : phase === "pending"
-            ? " brightness-110"
-            : ""
-      }`}
+      data-action="attack"
+      data-phase={phase}
+      className="pointer-events-auto absolute top-[76%] left-[80%] aspect-square w-[32%] -translate-x-1/2 -translate-y-1/2 touch-none rounded-full border-2 border-[#ffcb8c] bg-[radial-gradient(ellipse_at_45%_10%,#ff9e49,#da411df0_52%,#681920_96%)] text-white shadow-[0_0_0_2px_#170a16d9,inset_0_0_0_3px_#6c180dcc,0_3px_8px_#19061594] transition-[scale,filter] duration-75 outline-none select-none [container-type:inline-size] [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-white disabled:opacity-35 disabled:grayscale aria-pressed:scale-95 aria-pressed:brightness-110"
     >
-      <TouchActionIcon artwork={phase === "heavy" ? heavy : light} />
+      <TouchActionIcon action={phase === "heavy" ? "heavy" : "light"} />
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left bg-gold ${phase === "idle" ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"} ${phase === "pending" ? "transition-transform duration-300 ease-linear motion-reduce:transition-none" : "duration-0"}`}
-      />
+        className="pointer-events-none absolute inset-x-0 bottom-[10%] text-[clamp(10px,16cqw,15px)] font-black leading-none text-shadow-sm text-shadow-black"
+      >
+        {phase === "heavy" ? "K 重击" : "J / K"}
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        className="pointer-events-none absolute inset-0 size-full -rotate-90"
+      >
+        <circle
+          cx="50"
+          cy="50"
+          r="47"
+          pathLength="100"
+          fill="none"
+          stroke="#fff79f"
+          strokeWidth="6"
+          strokeDasharray="100"
+          strokeDashoffset={phase === "idle" ? 100 : 0}
+          style={{
+            transition:
+              phase === "pending"
+                ? `stroke-dashoffset ${HOLD_MS}ms linear`
+                : "none",
+          }}
+        />
+      </svg>
     </button>
   );
 }

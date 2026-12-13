@@ -4,6 +4,8 @@ import {
   type Direction,
   type Input,
 } from "../../../../game/objects/Input";
+// Old room replays may still carry blink. Only dash is a player binding.
+const boundActions = actions.filter((key) => key !== "blink");
 export class InputController {
   private readonly held = new Set<string>();
   private readonly ids = new Map<string, number>();
@@ -92,7 +94,7 @@ export class InputController {
   input(side: number): Input {
     const keys = side === 1 ? KEYS2 : KEYS1;
     const values = Object.fromEntries(
-      actions.map((action) => [
+      boundActions.map((action) => [
         action,
         this.held.has(keys[action]) || this.taps.has(keys[action]),
       ]),
@@ -102,10 +104,10 @@ export class InputController {
       unified: true,
       touchLight: this.touched.has(keys.light),
       pressIds: Object.fromEntries(
-        actions.map((action) => [action, this.ids.get(keys[action]) ?? 0]),
+        boundActions.map((action) => [action, this.ids.get(keys[action]) ?? 0]),
       ),
       pressDirections: Object.fromEntries(
-        actions.map((action) => [
+        boundActions.map((action) => [
           action,
           this.gestures.get(keys[action]) ?? {},
         ]),

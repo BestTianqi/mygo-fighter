@@ -1,95 +1,138 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useCallback,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
+import { KEYS1 } from "../../../../game/controls";
 import type { TouchInput } from "../../runtime/input/InputController";
+import { stickDirections } from "./functions/stickDirections";
 
-/** One captured finger slides between directions; the other hand can attack independently. */
-export function TouchStick({ input }: { input: TouchInput }) {
-  const stick = useRef<HTMLButtonElement>(null);
+const axes = [KEYS1.jump, KEYS1.right, KEYS1.crouch, KEYS1.left];
+
+/** Keep the stick independent of the attacking finger. */
+export function TouchStick({
+  input,
+  interactionKey,
+}: {
+  input: TouchInput;
+  interactionKey: string;
+}) {
   const pointer = useRef<number | null>(null);
   const held = useRef(new Set<string>());
-  const [position, setPosition] = useState({ x: 0, y: 0, crouching: false });
-  function release() {
-    for (const code of held.current) input.release(code);
-    held.current.clear();
+  const knob = useRef<HTMLSpanElement>(null);
+  const [lit, setLit] = useState(0);
+  const drive = useCallback(
+    (dx: number, dy: number) => {
+      const length = Math.max(1, Math.hypot(dx, dy));
+      const x = dx / length,
+        y = dy / length;
+      const next = stickDirections(x, y, held.current);
+      for (const code of held.current) if (!next.has(code)) input.release(code);
+      for (const code of next)
+        if (!held.current.has(code)) input.press(code, true);
+      held.current = next;
+      setLit(
+        axes.reduce((bits, k, i) => (next.has(k) ? bits | (1 << i) : bits), 0),
+      );
+      if (knob.current)
+        knob.current.style.transform = `translate(${x * 77}%,${y * 77}%)`;
+    },
+    [input],
+  );
+  const release = useCallback(() => {
     pointer.current = null;
-    setPosition({ x: 0, y: 0, crouching: false });
-  }
+    drive(0, 0);
+  }, [drive]);
   useEffect(() => {
-    const element = stick.current;
-    // React touch listeners can be passive; claim only gestures starting on the stick.
-    const preventGesture = (event: TouchEvent) => {
-      if (event.cancelable) event.preventDefault();
+    const hidden = () => {
+      if (document.hidden) release();
     };
-    const touchEvents = ["touchstart", "touchmove", "touchend"] as const;
-    for (const type of touchEvents)
-      element?.addEventListener(type, preventGesture, { passive: false });
     window.addEventListener("blur", release);
+    window.addEventListener("resize", release);
+    document.addEventListener("visibilitychange", hidden);
     return () => {
-      for (const type of touchEvents)
-        element?.removeEventListener(type, preventGesture);
       window.removeEventListener("blur", release);
-      for (const code of held.current) input.release(code);
+      window.removeEventListener("resize", release);
+      document.removeEventListener("visibilitychange", hidden);
+      release();
     };
-  }, [input]);
+  }, [release, interactionKey]);
   function move(event: PointerEvent<HTMLButtonElement>) {
     if (pointer.current !== event.pointerId) return;
     event.preventDefault();
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const radius = bounds.width / 2;
-    let x = (event.clientX - bounds.left - radius) / radius;
-    let y = (event.clientY - bounds.top - radius) / radius;
-    const length = Math.max(1, Math.hypot(x, y));
-    x /= length;
-    y /= length;
-    const next = new Set<string>();
-    if (x < -0.28) next.add("KeyA");
-    if (x > 0.28) next.add("KeyD");
-    if (y < -0.4) next.add("KeyW");
-    // A short downward motion crouches; hysteresis avoids jitter near neutral.
-    if (y >= (held.current.has("KeyS") ? 0.16 : 0.25)) next.add("KeyS");
-    setPosition({
-      x: x * radius * 0.45,
-      y: y * radius * 0.45,
-      crouching: next.has("KeyS"),
-    });
-    for (const code of held.current) if (!next.has(code)) input.release(code);
-    for (const code of next)
-      if (!held.current.has(code)) input.press(code, true);
-    held.current = next;
+    const box = event.currentTarget.getBoundingClientRect();
+    drive(
+      ((event.clientX - box.left) * 2) / box.width - 1,
+      ((event.clientY - box.top) * 2) / box.height - 1,
+    );
+  }
+  function end(event: PointerEvent<HTMLButtonElement>) {
+    if (pointer.current === event.pointerId) release();
   }
   return (
-    <button
-      ref={stick}
-      type="button"
-      aria-label="方向摇杆：左右移动，上推跳跃，下推或按住下方蹲下"
-      onContextMenu={(event) => event.preventDefault()}
-      onPointerDown={(event) => {
-        if (pointer.current !== null) return;
-        event.preventDefault();
-        pointer.current = event.pointerId;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        move(event);
-      }}
-      onPointerMove={move}
-      onPointerUp={(event) => {
-        if (event.pointerId === pointer.current) release();
-      }}
-      onPointerCancel={(event) => {
-        if (event.pointerId === pointer.current) release();
-      }}
-      onLostPointerCapture={(event) => {
-        if (event.pointerId === pointer.current) release();
-      }}
-      className="pointer-events-auto relative mb-4 aspect-square w-[clamp(96px,26vw,160px)] max-w-full justify-self-start touch-none overflow-hidden rounded-full bg-void/45 backdrop-blur-sm select-none [-webkit-touch-callout:none] landscape:w-[clamp(96px,36dvh,160px)]"
-    >
-      <span
-        aria-hidden="true"
-        className="absolute left-1/2 top-1/2 -ml-[22%] -mt-[22%] size-[44%] rounded-full bg-silver/30"
-        style={{ transform: `translate(${position.x}px,${position.y}px)` }}
-      />
-      <span
-        aria-hidden="true"
-        className={`absolute inset-x-0 bottom-0 h-1/3 min-h-9 ${position.crouching ? "bg-ember/20" : "bg-panel/5"}`}
-      />
-    </button>
+    <div className="relative mb-[min(3dvh,16px)] ml-[min(1vw,12px)] w-[min(31%,166px)] shrink-0 landscape:ml-[min(3vw,36px)] landscape:w-[clamp(100px,36dvh,176px)]">
+      <button
+        type="button"
+        aria-label="方向摇杆，左右移动，上推跳跃，下推蹲下，后拉防御"
+        data-stick={lit}
+        onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          if (pointer.current !== null) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pointer.current = e.pointerId;
+          move(e);
+        }}
+        onPointerMove={move}
+        onPointerUp={end}
+        onLostPointerCapture={end}
+        onPointerCancel={end}
+        className="pointer-events-auto relative block aspect-square w-full touch-none rounded-full border-2 border-white/50 bg-[radial-gradient(circle,#09122399_30%,#1a243456_58%,#0c1425ba)] shadow-[0_0_0_3px_#0c122755,inset_0_0_0_4px_#161c2b66] select-none [-webkit-touch-callout:none]"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute inset-0 size-full"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="32"
+            fill="none"
+            stroke="#ffffff66"
+            strokeDasharray="1 4"
+            strokeWidth="2"
+          />
+          {axes.map((key, i) => (
+            <g
+              key={key}
+              transform={`rotate(${90 * i} 50 50)`}
+              fill={lit & (1 << i) ? "#ffcb70" : "#fff9efcb"}
+            >
+              <path d="M39 16L50 5l11 11-11-4z" />
+              <path opacity=".7" d="M44 20l6-5 6 5-6-2z" />
+              {lit & (1 << i) ? (
+                <path
+                  d="M27 9A47 47 0 0 1 73 9"
+                  stroke="#ff973f"
+                  strokeWidth="3"
+                  fill="none"
+                />
+              ) : null}
+            </g>
+          ))}
+        </svg>
+        <span
+          ref={knob}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[29%] left-[29%] size-[42%] rounded-full border-2 border-white/85 bg-[radial-gradient(circle_at_35%_25%,#7e94ac,#263044_78%)] shadow-[inset_0_0_0_3px_#111c2e77,0_3px_8px_#06051199]"
+        >
+          <span
+            className={`absolute inset-[34%] rounded-full ${lit ? "bg-[#ffb44e]" : "bg-white/80"}`}
+          />
+        </span>
+      </button>
+    </div>
   );
 }

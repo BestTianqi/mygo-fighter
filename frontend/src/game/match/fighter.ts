@@ -108,14 +108,10 @@ export function updateFighter(match: Match, side: number, input: Input): void {
     f.jumps = 2;
   }
   if (pressed("jump")) f.jumpBufferMs = FEEL.specialBuffer;
-  if (pressed("dash")) {
-    f.blinkBuffer = false;
-    f.dashBufferMs = FEEL.specialBuffer;
-    f.dashDirection = direction || f.facing;
-  }
-  if (pressed("blink")) {
-    const gesture = input.pressDirections?.blink || input;
-    f.blinkBuffer = true;
+  const blink = pressed("blink");
+  if (blink || pressed("dash")) {
+    const gesture = input.pressDirections?.[blink ? "blink" : "dash"] || input;
+    f.blinkBuffer = blink;
     f.dashBufferMs = FEEL.specialBuffer;
     f.dashDirection =
       Number(!!gesture.right) - Number(!!gesture.left) || f.facing;

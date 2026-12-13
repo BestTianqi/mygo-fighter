@@ -11,14 +11,12 @@ const KEYS1 = Object.freeze({
   crouch: "KeyS",
   light: "KeyJ",
   heavy: "KeyK",
-  blink: "KeyL",
+  dash: "KeyL",
   skill1: "KeyU",
   skill2: "KeyI",
   skill3: "KeyO",
   transform: "KeyH",
   super: "KeyP",
-  guard: "Space",
-  dash: "ShiftLeft",
 });
 const KEYS2 = Object.freeze({
   left: "ArrowLeft",
@@ -27,14 +25,12 @@ const KEYS2 = Object.freeze({
   crouch: "ArrowDown",
   light: "Numpad1",
   heavy: "Numpad2",
-  blink: "Numpad3",
+  dash: "Numpad3",
   skill1: "Numpad4",
   skill2: "Numpad5",
   skill3: "Numpad6",
   transform: "Numpad7",
   super: "Numpad8",
-  guard: "Numpad0",
-  dash: "Numpad9",
 });
 function schemeFor(f: FighterIdentity): Scheme {
   return bandFor(f.character).schemeFor(f);

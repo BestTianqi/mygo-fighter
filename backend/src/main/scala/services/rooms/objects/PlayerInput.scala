@@ -15,6 +15,7 @@ object PlayerInput:
     "light",
     "heavy",
     "blink",
+    "dash",
     "skill1",
     "skill2",
     "skill3",
