@@ -145,7 +145,7 @@ export function FullFieldControls({
     <div
       role="group"
       aria-label="全屏快捷操作"
-      className={`flex shrink-0 items-center gap-1.5 ${mobile ? "" : "absolute right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))] z-40"}`}
+      className={`flex shrink-0 items-center gap-1.5 ${mobile ? "" : "absolute right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40"}`}
     >
       <FieldButton
         label={view.paused ? "继续对战" : "暂停对战"}

@@ -80,8 +80,8 @@ try {
     const finish = module.exports.renderFinish(finishProps(1400));
     assert.ok(!finish.includes("<video"));
     assert.ok(
-      finish.includes("data-finish-foreground"),
-      "Baidu retains static finish art",
+      !finish.includes("data-finish-foreground") && !finish.includes("<img"),
+      "Baidu never replaces the disabled video with a portrait entrance",
     );
   }
   Object.defineProperty(globalThis, "navigator", {
@@ -160,25 +160,28 @@ try {
   for (const side of [0, 1]) {
     for (const reduced of [false, true]) {
       reducedMotion = reduced;
-      for (const age of [0, 239, 500, 701, 999]) {
+      for (const age of [0, 239, 500, 701, 999, 1000, 1100, 1800, 2200]) {
         const finish = module.exports.renderFinish(finishProps(age, side));
         assert.ok(
-          finish.includes("data-finish-foreground"),
-          `cut-in present at ${age}ms`,
+          finish.includes('data-finish-background="true"'),
+          `scene missing at ${age}ms`,
+        );
+        assert.doesNotMatch(
+          finish,
+          /data-finish-foreground|<img|<svg|ULTIMATE FINISH|clip-path/,
         );
       }
-      for (const age of [1000, 1100, 1800, 2200]) {
-        const finish = module.exports.renderFinish(finishProps(age, side));
-        assert.ok(
-          !finish.includes("data-finish-foreground"),
-          `cut-in exits by ${age}ms`,
-        );
-        assert.ok(
-          finish.includes("<video"),
-          "background remains after cut-in exits",
-        );
-        assert.ok(!finish.includes("<img"), "no portrait obscures background");
-      }
+      const lite = finishProps(0, side);
+      lite.assets.edition = "lite";
+      assert.equal(module.exports.renderFinish(lite), "");
+      const backdrop = finishProps(100, side);
+      backdrop.assets.ultimateFinishes[0].normal = {
+        art: "/art.webp",
+        motionArt: true,
+      };
+      const motion = module.exports.renderFinish(backdrop);
+      assert.match(motion, /data-motion-backdrop/);
+      assert.doesNotMatch(motion, /data-finish-foreground|<video/);
       const normal = module.exports.renderFinish(
         finishProps(1400, side, false),
       );
@@ -190,34 +193,24 @@ try {
       delayed.view.finishVideoMs = null;
       assert.match(
         module.exports.renderFinish(delayed),
-        /style="opacity:0;/,
+        /style="opacity:0[;"]/,
         "queued finish overlay must not cover the continuing super video",
       );
       delayed.view.finishVideoMs = 500;
       const started = module.exports.renderFinish(delayed);
-      assert.ok(
-        started.includes('data-finish-foreground="hold"'),
-        "late finish playback still gets its complete art entrance",
-      );
-      delayed.view.finishVideoMs = 1100;
-      assert.ok(
-        !module.exports
-          .renderFinish(delayed)
-          .includes("data-finish-foreground"),
-        "art exits one second into actual finish playback",
-      );
+      assert.match(started, /data-finish-background/);
+      assert.doesNotMatch(started, /data-finish-foreground|<img/);
       delayed.view.finishVideoMs = 3800;
       assert.ok(
         module.exports.renderFinish(delayed).includes("<video"),
         "long finish videos remain visible while the shared exit waits",
       );
-      const exit = module.exports.finishMotion(
-        150,
-        side,
-        reduced,
-        undefined,
-        2000,
+      delayed.view.phaseMs = 150;
+      assert.match(
+        module.exports.renderFinish(delayed),
+        reduced ? /opacity:1/ : /opacity:0.5/,
       );
+      const exit = module.exports.finishMotion(150, side, reduced);
       assert.equal(
         exit.phase,
         "exit",
@@ -271,5 +264,5 @@ try {
   else delete globalThis.navigator;
 }
 console.log(
-  "Verified continuous super-to-finish playback, queued art timing, shared exits and Baidu video suppression.",
+  "Verified continuous super-to-finish playback, unobstructed finish scenes, shared exits and Baidu video suppression.",
 );

@@ -247,10 +247,10 @@ class Match {
     if (this.roundEnd?.tick !== tick || side < 0 || side >= this.playerCount)
       return;
     this.finishReady[side] = true;
-    const { total, knockout, ultimateArt, ultimateExit } = ROUND_END_TIMING;
+    const { total, knockout, ultimateExit } = ROUND_END_TIMING;
     if (
       this.roundEnd.finisher &&
-      this.phaseMs <= total - knockout - ultimateArt &&
+      this.phaseMs <= total - knockout &&
       this.finishReady.every(Boolean)
     )
       this.phaseMs = Math.min(this.phaseMs, ultimateExit);

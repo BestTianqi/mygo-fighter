@@ -63,12 +63,7 @@ export function BattlePanel({
       style={{ opacity: transition.stageOpacity }}
       aria-hidden={transition.stageOpacity === 0}
     >
-      <BattleHUD
-        view={view}
-        assets={assets}
-        mobile={mobile}
-        fullField={fullField}
-      />
+      <BattleHUD view={view} assets={assets} mobile={mobile} />
     </div>
   );
   const fieldControls = fullField && (
@@ -155,7 +150,7 @@ export function BattlePanel({
       {fullField && !mobile && <BattleConnection view={view} />}
       {fullField && !mobile && (
         <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[10px] tracking-widest text-muted">
-          ESC 退出全屏 · 右上角暂停设置
+          ESC 退出全屏 · 右下角暂停设置
         </p>
       )}
       {mobile &&

@@ -1,266 +1,233 @@
-import { bandPortrait } from "../../../../assets/bandArt";
 import type { Assets } from "../../../../assets/objects/Assets";
-import { teamSizeFor } from "../../../../game/battleRules";
 import { ROSTER } from "../../../../game/engine";
 import type { GameView } from "../../objects/GameView";
+import { FighterArtwork } from "../FighterArtwork";
 
 export function BattleHUD({
   view,
   assets,
   mobile,
-  fullField,
 }: {
   view: GameView;
   assets: Assets;
   mobile: boolean;
-  fullField: boolean;
 }) {
   const brawl = view.config?.format === "3ffa";
-  const padding = fullField
-    ? "px-[max(0.75rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[calc(max(0.5rem,env(safe-area-inset-top))+3.25rem)] pb-6 portrait:pt-3 sm:gap-6"
-    : "p-3 pt-8 pb-12 sm:gap-6 sm:p-6 sm:pt-9 sm:pb-16";
+  const rules = view.config?.rules;
+  const clock = rules?.infiniteTime
+    ? "∞"
+    : String(Math.ceil(view.remaining / 1000)).padStart(2, "0");
+  const timer = (
+    <div
+      className={`hud-clock flex shrink-0 items-center justify-center text-center text-shadow-md text-shadow-black ${brawl ? "gap-2" : "flex-col"}`}
+    >
+      <strong
+        aria-label={rules?.infiniteTime ? "无限时间" : "剩余时间"}
+        className={`font-[family-name:var(--fight-type)] leading-none font-black italic ${brawl ? "text-[1.5em]" : "text-[2.65em] @max-[640px]:text-[2.15em]"}`}
+      >
+        {clock}
+      </strong>
+      <span className="text-[max(9px,0.62em)] whitespace-nowrap">
+        {brawl ? "三人混战" : `第 ${view.round} 回合`}
+        {rules?.oneHitKO && <span className="block text-gold">一击决胜</span>}
+      </span>
+    </div>
+  );
   return (
     <div
       aria-label="对战状态"
       data-hud={mobile ? "compact" : "arena"}
-      className={`pointer-events-none grid ${brawl ? "grid-cols-3" : "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"} items-start text-white ${
-        mobile
-          ? "gap-x-1.5 gap-y-0.5"
-          : `absolute inset-x-0 top-0 z-10 gap-2 bg-linear-to-b from-void/95 via-void/65 to-transparent ${padding}`
-      }`}
+      className={`pointer-events-none @container font-[family-name:var(--fight-ui)] text-white tabular-nums ${mobile ? "w-full" : "absolute inset-x-0 top-0 z-10 bg-linear-to-b from-black/85 via-black/40 to-transparent pb-[4%]"}`}
     >
-      {brawl ? (
-        <>
-          <div
-            className="col-span-3 flex items-center justify-center gap-2 text-[10px] text-ivory/80"
-            aria-label="混战剩余时间"
-          >
-            {!mobile && <span>三人混战 · 每人 3 角色</span>}
-            <strong
-              className={`font-mono text-white ${mobile ? "text-xs leading-none" : "text-base"}`}
-            >
-              {view.config?.rules?.infiniteTime
-                ? "∞"
-                : Math.ceil(view.remaining / 1000)}
-            </strong>
-          </div>
-          {view.fighters.map((_, side) => (
-            <FighterHUD
-              key={side}
-              side={side}
-              view={view}
-              assets={assets}
-              mobile={mobile}
-            />
-          ))}
-        </>
-      ) : (
-        <>
-          {view.fighters[0] && (
-            <FighterHUD side={0} view={view} assets={assets} mobile={mobile} />
-          )}
-          <div className="hud-clock text-center">
-            <p
-              aria-label={
-                view.config?.rules?.infiniteTime ? "无限时间" : "剩余时间"
-              }
-              className={`font-mono font-bold text-white ${mobile ? "text-lg leading-tight" : "text-2xl sm:text-4xl"}`}
-            >
-              {view.config?.rules?.infiniteTime
-                ? "∞"
-                : Math.ceil(view.remaining / 1000)
-                    .toString()
-                    .padStart(2, "0")}
-            </p>
-            <small
-              className={`whitespace-nowrap text-[9px] text-ivory/80 ${mobile ? "block leading-tight" : "sm:text-[10px]"}`}
-            >
-              第 {view.round} 回合
-            </small>
-            {view.config?.rules?.oneHitKO && (
-              <p className="mt-1 text-[9px] font-semibold text-gold">
-                一击决胜
-              </p>
-            )}
-          </div>
-          {view.fighters[1] && (
-            <FighterHUD side={1} view={view} assets={assets} mobile={mobile} />
-          )}
-        </>
-      )}
+      <div
+        className={`grid items-start ${brawl ? "grid-cols-3 gap-x-[1.6%]" : "grid-cols-[minmax(0,1fr)_minmax(50px,7.7%)_minmax(0,1fr)]"} ${mobile ? "text-[clamp(10px,1.7cqw,13px)]" : "px-[2.55%] pt-[0.8%] text-[clamp(11px,1.48cqw,30px)]"}`}
+      >
+        {brawl && <div className="col-span-3 mb-0.5">{timer}</div>}
+        {view.fighters[0] && (
+          <FighterHUD view={view} assets={assets} side={0} mobile={mobile} />
+        )}
+        {!brawl && timer}
+        {view.fighters.slice(1).map((_, i) => (
+          <FighterHUD
+            key={i + 1}
+            view={view}
+            assets={assets}
+            side={i + 1}
+            mobile={mobile}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
 function FighterHUD({
-  side,
   view,
   assets,
+  side,
   mobile,
 }: {
-  side: number;
   view: GameView;
   assets: Assets;
+  side: number;
   mobile: boolean;
 }) {
-  const fighter = view.fighters[side];
+  const f = view.fighters[side];
   const brawl = view.config?.format === "3ffa";
   const reverse = !brawl && side === 1;
   const remaining = view.teamRemaining[side] ?? 0;
   const respawn = view.respawnMs[side] ?? 0;
   const lineup = view.config?.teams?.[side] ?? [];
-  const currentSlot = lineup.length - remaining;
+  const current = lineup.length - remaining;
+  const max = view.config?.rules?.maxHealth ?? 200;
+  const hp = Math.min(max, Math.max(0, f.hp));
+  const energy = Math.min(100, Math.max(0, f.energy));
   const label =
     view.network.room || view.config?.mode === "duel" || side === 0
       ? `${side + 1}P`
       : brawl
         ? `CPU ${side}`
         : "CPU";
+  const self = view.network.room && view.network.side === side;
+  const who = self ? label + " · 你" : label;
+  const order = reverse ? "flex-row-reverse" : "";
+  const hero = {
+    character: f.character,
+    penguin: f.character === 2 && f.transformed,
+    stageForm: f.character !== 2 && f.transformed,
+  };
+  const status =
+    brawl && !remaining
+      ? "已淘汰"
+      : respawn > 0
+        ? `${Math.ceil(respawn / 1000)} 秒后上场`
+        : f.lifesteal
+          ? `吸血 ${Math.round(f.lifesteal.ratio * 100)}% · ${Math.ceil(f.lifesteal.ms / 1000)}秒`
+          : view.config?.rules?.vampire
+            ? "吸血 25%"
+            : "";
   return (
     <div
       data-hud-side={side}
-      aria-label={`${label} · ${fighter.name}${view.network.room && view.network.side === side ? " · 你" : ""}`}
-      className={`min-w-0 bg-void/55 ${mobile ? "px-1.5 py-0.5 leading-tight" : "p-1.5 sm:p-2"} ${reverse ? "text-right" : ""} ${brawl && remaining === 0 ? "opacity-55" : ""}`}
+      aria-label={`${who} · ${f.name}`}
+      className={`relative flex min-w-0 items-start text-shadow-sm text-shadow-black ${order} ${side === 0 ? "[--team:#ff8047]" : side === 1 ? "[--team:#58dcf8]" : "[--team:#d9abff]"} ${brawl && !remaining ? "opacity-55" : ""}`}
     >
       <div
-        className={`flex items-center gap-2 ${mobile ? "mb-0.5" : "mb-1.5"} ${reverse ? "flex-row-reverse" : ""}`}
+        className={`relative shrink-0 border-(--team) bg-black ${mobile ? "size-[2.85em] border" : "mt-[0.38em] size-[3.23em] border-2"} ${brawl ? "@max-[620px]:hidden" : ""}`}
       >
-        {!mobile && (
-          <img
-            src={
-              bandPortrait(assets, fighter.character)?.face ??
-              assets.characters[fighter.character].portrait
-            }
-            alt=""
-            className="hidden size-9 rounded-none object-cover object-top sm:block"
-          />
-        )}
+        <FighterArtwork assets={assets} fighter={hero} />
+      </div>
+      <div className="min-w-0 flex-1">
         <div
-          className={`min-w-0 ${mobile ? `flex flex-wrap items-baseline gap-x-1 ${reverse ? "justify-end" : ""}` : ""}`}
+          className={`flex h-[1.72em] items-center gap-[0.35em] px-[0.44em] ${order}`}
         >
-          <p
-            className={`shrink-0 text-[9px] font-bold ${mobile ? "" : "mb-0.5"} ${side === 0 ? "text-ember" : side === 1 ? "text-silver" : "text-gold"}`}
-          >
-            {label}
-            {view.network.room && view.network.side === side ? " · 你" : ""}
-          </p>
-          <p
-            className={`min-w-0 truncate text-[11px] font-bold ${mobile ? "" : "sm:text-base"}`}
-          >
-            {fighter.name}
-            {fighter.transformed && <span className="ml-1 text-ember">✦</span>}
-            {fighter.lifesteal && (
-              <span
-                aria-label="吸血效果"
-                className={`text-[9px] font-normal text-rose-200 ${mobile ? "ml-1" : "ml-2 sm:text-xs"}`}
-              >
-                吸血 {Math.round(fighter.lifesteal.ratio * 100)}% ·{" "}
-                {Math.ceil(fighter.lifesteal.ms / 1000)}秒
-              </span>
-            )}
-            {view.config?.rules?.vampire && !fighter.lifesteal && (
-              <span
-                className={`text-[9px] font-normal text-rose-200 ${mobile ? "ml-1" : "ml-2 sm:text-xs"}`}
-              >
-                吸血 25%
-              </span>
-            )}
-          </p>
-          <p
-            className={`whitespace-nowrap font-mono text-[9px] tabular-nums text-ivory ${mobile ? "" : "sm:text-xs"}`}
-          >
-            {Math.max(0, Math.ceil(fighter.hp))} /{" "}
-            {view.config?.rules?.maxHealth ?? 200} HP{" "}
-            {fighter.beats > 0 && `· ${fighter.beats} 拍`}
-          </p>
-        </div>
-      </div>
-      <div
-        role="meter"
-        aria-label={`${side + 1}P 生命`}
-        aria-valuemin={0}
-        aria-valuemax={view.config?.rules?.maxHealth ?? 200}
-        aria-valuenow={fighter.hp}
-        className={`overflow-hidden rounded-none bg-line ${mobile ? "h-1.5" : "h-2.5 sm:h-4"}`}
-      >
-        <div
-          className={`h-full transition-[width] duration-75 ${reverse ? "ml-auto" : ""} ${side === 0 ? "bg-ember" : side === 1 ? "bg-silver" : "bg-gold"}`}
-          style={{
-            width: `${Math.max(0, Math.min(100, (fighter.hp / (view.config?.rules?.maxHealth ?? 200)) * 100))}%`,
-          }}
-        />
-      </div>
-      <div
-        role="meter"
-        aria-label={`${side + 1}P 共鸣`}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={fighter.energy}
-        className={`flex items-center ${mobile ? "mt-0.5 gap-1" : "mt-1 gap-2"} ${reverse ? "flex-row-reverse" : ""}`}
-      >
-        <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-none bg-raised">
-          <div
-            className={`h-full ${reverse ? "ml-auto" : ""} ${side === 0 ? "bg-pink-100" : side === 1 ? "bg-cyan-100" : "bg-amber-100"}`}
-            style={{ width: `${fighter.energy}%` }}
-          />
-        </div>
-        <span
-          aria-hidden="true"
-          className={`shrink-0 whitespace-nowrap font-mono text-[9px] tabular-nums text-ivory ${mobile ? "" : "sm:text-[10px]"}`}
-        >
-          {view.config?.rules?.infiniteEnergy
-            ? "∞ 共鸣"
-            : `${Math.round(fighter.energy)} 共鸣`}
-        </span>
-      </div>
-      <p
-        className={`text-[9px] text-ivory/80 ${mobile ? "" : "mt-1 sm:text-[10px]"}`}
-      >
-        {brawl
-          ? remaining === 0
-            ? "已淘汰"
-            : respawn > 0
-              ? `${Math.ceil(respawn / 1000)} 秒后上场 · 余 ${remaining} 人`
-              : `剩余 ${remaining} 人`
-          : teamSizeFor(view.config?.format) > 1
-            ? `剩余 ${view.teamRemaining[side]} 人`
-            : `胜 ${view.wins[side] ?? 0} 回合`}{" "}
-        {fighter.combo > 1 && (
-          <span className="hud-combo ml-2 text-white">
-            {fighter.combo} HITS
+          <strong className="min-w-0 truncate text-[1.13em] @max-[420px]:text-[1em] leading-none font-black italic">
+            {f.name}
+          </strong>
+          <span className="shrink-0 text-[max(9px,0.65em)] font-bold whitespace-nowrap text-(--team)">
+            {who}
+            {f.transformed && " ✦"}
           </span>
-        )}
-      </p>
-      {brawl && !mobile && (
-        <div
-          className="mt-1 flex min-w-0 gap-1"
-          aria-label={`${label} 出场顺序`}
-        >
-          {lineup.map((id, slot) => (
+          <div className="flex-1" />
+          {lineup.length > 1 ? (
             <div
-              key={slot}
-              className={`relative min-w-0 flex-1 overflow-hidden ${slot < currentSlot ? "opacity-25 grayscale" : ""}`}
+              aria-label={`${label} 出场顺序，剩余 ${remaining} 人`}
+              className={`flex max-w-[46%] items-center gap-[0.24em] ${reverse ? "" : "flex-row-reverse"} ${brawl ? "@max-[770px]:hidden" : "@max-[540px]:hidden"}`}
             >
-              <img
-                src={
-                  bandPortrait(assets, id)?.face ??
-                  assets.characters[id].portrait
-                }
-                alt={ROSTER[id]?.name ?? "角色"}
-                className="h-5 w-full object-cover object-center sm:h-7"
-              />
-              <span className="absolute bottom-0 inset-x-0 bg-void/75 text-center text-[7px] text-white">
-                {slot < currentSlot
-                  ? "退场"
-                  : slot === currentSlot
-                    ? respawn > 0
-                      ? "待登场"
-                      : "出战"
-                    : "替补"}
-              </span>
+              {lineup.map((id, index) => {
+                const active = index === current;
+                const state =
+                  index < current
+                    ? "退场"
+                    : active
+                      ? respawn > 0
+                        ? "待登场"
+                        : "出战"
+                      : "替补";
+                return (
+                  <span
+                    key={index}
+                    role="img"
+                    aria-label={`${ROSTER[id].name} · ${state}`}
+                    className={`relative aspect-square w-[1.43em] min-w-0 overflow-hidden ${active ? "ring-2 ring-(--team)" : index < current ? "opacity-30 grayscale" : ""}`}
+                  >
+                    <FighterArtwork
+                      assets={assets}
+                      fighter={
+                        active && !respawn && f.character === id
+                          ? hero
+                          : { character: id }
+                      }
+                    />
+                  </span>
+                );
+              })}
             </div>
-          ))}
+          ) : (
+            <small className="shrink-0 text-[max(9px,0.65em)] whitespace-nowrap text-ivory/85">
+              胜 {view.wins[side] ?? 0}
+            </small>
+          )}
         </div>
+        <div
+          role="meter"
+          aria-label={`${side + 1}P 生命`}
+          aria-valuemin={0}
+          aria-valuemax={max}
+          aria-valuenow={hp}
+          className="h-[0.82em] overflow-hidden border-y border-black/60 bg-[#641e30]"
+        >
+          <div
+            className={`h-full bg-(--team) transition-[width] duration-75 motion-reduce:transition-none ${reverse ? "" : "ml-auto"}`}
+            style={{ width: `${(hp / max) * 100}%` }}
+          />
+        </div>
+        <div
+          className={`mt-[0.14em] flex items-center gap-[.5em] @max-[440px]:gap-[.28em] leading-none ${order}`}
+        >
+          <div
+            role="meter"
+            aria-label={`${side + 1}P 共鸣`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={energy}
+            className="relative h-[0.34em] min-w-0 max-w-[53%] flex-1 bg-black/65 after:absolute after:inset-0 after:bg-[repeating-linear-gradient(to_right,transparent_0_calc(20%_-_1px),#261c21_calc(20%_-_1px)_20%)]"
+          >
+            <div
+              className={`h-full bg-[#ffe5a0] ${reverse ? "ml-auto" : ""}`}
+              style={{ width: `${energy}%` }}
+            />
+          </div>
+          <strong className="text-[max(9px,0.64em)] whitespace-nowrap text-[#ffe5a0]">
+            {view.config?.rules?.infiniteEnergy ? "∞" : Math.floor(energy)}
+            <span className="@max-[430px]:hidden"> 共鸣</span>
+          </strong>
+          <small className="text-[max(9px,0.64em)] whitespace-nowrap">
+            {Math.ceil(hp)}
+            <span className="@max-[620px]:hidden"> / {max}</span> HP
+          </small>
+          {lineup.length > 1 && (
+            <small
+              className={`whitespace-nowrap text-[9px] ${brawl ? "@min-[770px]:hidden" : "@min-[540px]:hidden"}`}
+            >
+              余{remaining}
+            </small>
+          )}
+        </div>
+        {(status || f.beats > 0) && (
+          <div
+            className={`mt-0.5 text-[max(9px,0.7em)] text-rose-100 ${reverse ? "text-right" : ""}`}
+          >
+            {status} {f.beats > 0 && `${f.beats} 拍`}
+          </div>
+        )}
+      </div>
+      {f.combo > 1 && (
+        <span
+          className={`font-[family-name:var(--fight-type)] leading-none font-black text-gold italic text-shadow-md text-shadow-black ${mobile ? "absolute top-full z-10 text-[1.12em]" : "absolute top-full mt-[0.4em] text-[1.8em]"} ${reverse ? "right-0" : "left-0"}`}
+        >
+          {f.combo} HITS
+        </span>
       )}
     </div>
   );
