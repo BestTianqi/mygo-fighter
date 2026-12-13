@@ -1,6 +1,7 @@
 import { closeSync, existsSync, openSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { checkToyAccess as probeToyAccess } from "./toy-access.mjs";
 import {
   delay,
   ensureStaged,
@@ -547,6 +548,10 @@ try {
     },
   );
   assertCheck("rooms instance registered with the lobby", true);
+  assertCheck(
+    "TOY host diagnostics",
+    await probeToyAccess(BASE_URL, [toyOrigin]),
+  );
 
   const settled = await Promise.allSettled([runRoom("A"), runRoom("B")]);
   report.rooms = settled.map((outcome, index) => {

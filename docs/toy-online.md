@@ -2,7 +2,17 @@
 
 ## 1. 确认账号权限
 
-在 [TOY 发布平台](https://www.bilibili.com/toy/publish/sdk) 点右上角头像，进入「创作者设置」，查看自建后端、调用自有 API 的权限。未开通时先申请。按 [B 站开发者 FAQ](https://www.bilibili.com/opus/1241171666570051585) 的说明，多人房间由游戏服务器管理。
+在 [TOY 发布平台](https://www.bilibili.com/toy/publish/sdk) 点右上角头像，进入「创作者设置 → 能力权限」。按 [B 站开发者 FAQ](https://www.bilibili.com/opus/1241171666570051585) 的说明，自建后端和调用自有 API 需要先开通权限。先确认将使用哪台主机，再点「外部服务访问」右侧的「申请」。两版都含音频，也请检查「音视频上传」是否已开通。
+
+**外部服务访问申请参考文案**
+
+> MyGO!!!!! FIGHTER 是一款浏览器格斗游戏。玩家主动创建或加入房间后，客户端通过 HTTPS 向自建服务器发送房间码、选人、规则和准备状态，通过 WSS 发送临时房间凭证、对战操作并接收同步结果。游戏不读取 B 站账号资料，不提供聊天、自由发帖、用户文件上传或第三方登录。单机对战无需连接该服务器。
+
+**音视频上传申请参考文案**
+
+> 游戏包内含技能语音和音效，完整版还含大招及终结演出视频。游戏根据战斗事件在本地播放，玩家可关闭声音。游戏不调用麦克风或摄像头，也不提供玩家上传音视频的功能。
+
+素材权属和授权情况请按实际情况填写。若审核表询问文字输入，说明玩家只能输入六位房间码加入对局。两版均小于 50 MB，包体以发布页显示的账号额度为准。
 
 本次客户端的目标服务器是 `mygo-123-57-149-254.sslip.io`。如果平台要求申报连接目标，请填写实际使用的域名，并确认 HTTPS 请求及 WSS 实时连接都能通过。
 
@@ -19,7 +29,48 @@
 
 公开 TOY 的桌面内嵌页可见来源为 `https://www.bilibilitoy.com`。以下示例使用这个值。请按你自己的预览和正式页面核对，尤其是 App 端。游戏框架、发布管理页和目标游戏服务器可能有三个不同的域名。不要复制带房间码或凭证的请求内容。
 
-## 3. 更新已有的 Linux 服务器
+## 3. 选择一台联机主机
+
+现成的两个 ZIP 指向上表中的公网服务器。继续用这个地址，直接看下面的「更新已有的 Linux 服务器」。若要让自己的电脑运行房间服务，按本节操作。**TOY 在每位玩家的设备上运行，填入 `localhost` 会指向玩家自己的设备。** 需要一个你能控制、玩家也能访问的固定 HTTPS/WSS 入口，并把它反向代理到这台电脑。
+
+### 用自己的电脑运行后端
+
+若开着旧版局域网服务，先等现有对局结束再关闭旧服务。按 [项目环境安装说明](../README.md) 配好依赖后，Windows 用户使用上述默认来源时可双击仓库根目录的 [start-toy.cmd](../start-toy.cmd)。若实际来源不同，在仓库根目录打开 PowerShell，改好第一行再执行。
+
+```powershell
+$env:TOY_ORIGINS = "https://www.bilibilitoy.com"
+npm run toy:host
+```
+
+等待显示「TOY 后端已就绪」，保留这个窗口。脚本仅在本机监听，默认使用 `127.0.0.1:8080`，不会打开公网端口。它先检查服务健康状态、开房接口跨域预检及 WebSocket 路由。启动后可在另一个窗口运行 `npm run toy:check` 重测。若使用了自定义 `PORT` 或 `TOY_ORIGINS`，检查窗口也要设置相同的值。
+
+在同机反向代理中，让你的公网域名将 `/api/*` 和 `/ws` 转发到 `127.0.0.1:8080`。保留原始 Origin、Host 和 WebSocket 升级请求，不添加重复的 CORS 响应头。以 [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) 为例，以下示例只公开游戏 API 与套接字。将 `game.example.com` 替换成你自己的真实域名。
+
+```caddyfile
+game.example.com {
+    @game path /api/* /ws
+    handle @game {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        respond 404
+    }
+}
+```
+
+确保公网入口有有效的 [HTTPS 证书](https://caddyserver.com/docs/automatic-https)。仅当同机代理能可靠地重写 `X-Forwarded-For` 时，才在启动前设置 `$env:TRUST_LOCAL_PROXY = "true"`，让服务器按玩家来源分别限流。默认关闭时，代理后的玩家共享本机请求额度。如果校园网不允许公网连接这台电脑，仅配置本机代理无法解决，可以改用下面的公网主机方案。不要暴露内部服务端口 8079 和 8091。
+
+在第二个 PowerShell 窗口核对目标并构建。安装 Python 3.10 以上版本，将示例地址换成刚配置好的公网域名。
+
+```powershell
+$env:VITE_PUBLIC_GAME_URL = "https://game.example.com"
+npm run toy:check -- "$env:VITE_PUBLIC_GAME_URL"
+if ($LASTEXITCODE -eq 0) { npm run build:toy }
+```
+
+检查构建日志里的域名，上传新生成的 ZIP，并同步修改权限申请中的服务器地址。请从另一网络再测试。脚本不会创建房间，也无法代替平台授权或验证 WSS 实际升级，最后仍要按第 4 节开房测试。
+
+### 更新已有的 Linux 服务器
 
 适用于已按本项目三服务布局安装的 Linux 服务器。需要 JDK 21 或更高版本、systemd 和现有的 HTTPS/WSS 反向代理。先确认 `/etc/mygo-fighter/base.env`、`/etc/mygo-fighter/edge.env` 及 `mygo-edge`、`mygo-lobby`、`mygo-rooms@` 服务均已安装。单进程旧版或全新服务器需先按仓库部署文档安装。**更新会重启服务并中断进行中的房间，请在无对战时执行。**
 
@@ -51,6 +102,8 @@ sudo bash activate.sh release.tgz "toy-$(date +%Y%m%d%H%M%S)"
 保留反向代理对 `/api/*` 的 POST 和 OPTIONS，以及 `/ws` 的 WebSocket 升级。保留原始 Host 和 Origin 请求头。由 edge 统一添加跨域响应头。无需向公网开放内部端口。
 
 ## 4. 验证并发布
+
+在本机仓库根目录运行 `npm run toy:check -- https://mygo-123-57-149-254.sslip.io` 检查默认公网服务器。如果用了自己的域名，换成相应的 HTTPS 根地址。若需要手动检查，可执行下面的命令。
 
 下列探测只读健康状态和预检权限，不会创建房间。替换为实际核实的来源。
 

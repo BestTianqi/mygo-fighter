@@ -31,6 +31,19 @@ function run(script, args) {
 
 const args = process.argv.slice(2);
 const toy = args[0] === "--mode" && args[1] === "toy";
+if (toy) {
+  const { httpsOrigin } = await import("./toy-access.mjs");
+  const configured = require("vite").loadEnv(
+    "toy",
+    fileURLToPath(frontend),
+  ).VITE_PUBLIC_GAME_URL;
+  if (configured?.trim()) {
+    const target = httpsOrigin(configured, "VITE_PUBLIC_GAME_URL");
+    console.log(
+      `TOY 联机目标 ${target}/api/ 和 wss://${new URL(target).host}/ws`,
+    );
+  }
+}
 const dist = fileURLToPath(
   new URL(toy ? "../output/toy-web/" : "dist/", frontend),
 );

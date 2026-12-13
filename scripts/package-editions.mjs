@@ -66,6 +66,7 @@ const inputs = [
     "services-process.mjs",
     "stages.json",
     "start.mjs",
+    "toy-access.mjs",
     "stop-lan.ps1",
     "web-catalog.mjs",
     "check-protocol.mjs",

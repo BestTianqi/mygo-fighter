@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
+import { checkToyAccess, toyOrigins } from "./toy-access.mjs";
 import {
   integerOption,
   killServices,
@@ -24,7 +25,9 @@ if (port < 1 || port > 65535)
   throw new Error("PORT must be between 1 and 65535.");
 const maxRooms = integerOption(process.env.MAX_ROOMS, "MAX_ROOMS", 20);
 if (maxRooms < 1) throw new Error("MAX_ROOMS must be a positive integer.");
-const host = process.env.HOST?.trim() || "0.0.0.0";
+const origins = process.argv.includes("--toy") ? toyOrigins() : null;
+const host = origins ? "127.0.0.1" : process.env.HOST?.trim() || "0.0.0.0";
+if (origins) process.env.TOY_ORIGINS = origins.join(",");
 const webRoot = fileURLToPath(new URL("../frontend/dist/", import.meta.url));
 const heartbeatIntervalMs =
   process.env.HEARTBEAT_INTERVAL_MS?.trim() || undefined;
@@ -88,6 +91,10 @@ const running = await fetch(`http://127.0.0.1:${port}/api/health`, {
   .then((r) => r.json())
   .catch(() => null);
 if (running?.app === "mygo-scala" && running.ok) {
+  if (origins)
+    throw new Error(
+      "已有服务正在运行。请先用 npm run toy:check 检查。更改来源需停止旧服务后重新启动。",
+    );
   console.log("The MyGO Scala server is already running.");
   addresses(true);
   process.exit(0);
@@ -250,8 +257,15 @@ waitForJson(
     aborted: () => shuttingDown,
   },
 )
-  .then(() => {
-    if (!shuttingDown) addresses();
+  .then(async () => {
+    if (shuttingDown) return;
+    if (!origins) return addresses();
+    const base = `http://127.0.0.1:${port}`;
+    if (!(await checkToyAccess(base, origins)))
+      throw new Error("TOY 联机检查失败。请检查上方错误。");
+    console.log(
+      `TOY 后端已就绪，仅监听本机 ${base}。保留此窗口。\n请将自己的公网 HTTPS/WSS 入口转发到这里，详见 docs/toy-online.md。`,
+    );
   })
   .catch((error) => {
     if (shuttingDown) return;
