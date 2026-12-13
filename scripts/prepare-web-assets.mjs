@@ -93,7 +93,7 @@ export async function prepareWebAssets(root = workspace, edition = "full") {
         item.sourceSha256,
         item.sourceBytes,
       );
-      if (movie && item.mode === "art") continue;
+      if (movie && item.mode === "original") continue;
       if (
         !valid.test(output) ||
         !output.endsWith(movie ? ".mp4" : ".webp") ||
@@ -108,8 +108,7 @@ export async function prepareWebAssets(root = workspace, edition = "full") {
       sources.set(output, { file, ...item });
       if (!movie) replacements.set(url, output);
     }
-    // Keep the form-specific artwork reachable even without any finish movies.
-    // The two mascot cut-ins aren't the fighters' normal selection portraits.
+    // Selection and results can share a reviewed film frame without shipping a movie in lite.
     const stills = await loadCatalog(join(optimized, "cinema/stills.json"));
     const closeups = new Map();
     for (const item of stills) {
@@ -137,50 +136,54 @@ export async function prepareWebAssets(root = workspace, edition = "full") {
     input.previewCloseups = {};
     for (const [id, focus] of [0.59, 0.39].entries())
       input.previewCloseups[id] = { normal: { src: closeups.get(id), focus } };
-    const portraits = await loadCatalog(
-      join(optimized, "closeups/manifest.json"),
-    );
-    for (const item of portraits) {
-      const { character, form, output, focus } = item;
-      if (
-        !Number.isInteger(character) ||
-        !["normal", "stage", "penguin"].includes(form) ||
-        !input.ultimateFinishes[character]?.[form] ||
-        input.previewCloseups[character]?.[form] ||
-        !valid.test(output) ||
-        !output.endsWith(".webp") ||
-        !Number.isSafeInteger(item.bytes) ||
-        !item.sha256 ||
-        !Number.isFinite(focus) ||
-        focus < 0 ||
-        focus > 1
-      )
-        throw new Error(
-          "Invalid selection portrait: " + character + " " + form,
-        );
-      const forms = (input.previewCloseups[character] ??= {});
-      forms[form] = { src: output, focus };
-      sources.set(output, {
-        file: join(optimized, "closeups", output.slice(7)),
-        ...item,
-      });
-    }
-    for (const [id, forms] of Object.entries(input.ultimateFinishes)) {
-      if (Object.keys(forms).some((form) => !input.previewCloseups[id]?.[form]))
-        throw new Error("Missing selection portrait for " + id);
+    const results = {
+      1: { normal: { src: closeups.get(1), focus: 0.39 } },
+      2: { normal: { src: closeups.get(2), focus: 0.5 } },
+    };
+    for (const [directory, shots] of [
+      ["closeups", input.previewCloseups],
+      ["results", results],
+    ]) {
+      const folder = join(optimized, directory);
+      for (const item of await loadCatalog(join(folder, "manifest.json"))) {
+        const { character, form, output, focus } = item;
+        if (
+          !Number.isInteger(character) ||
+          !["normal", "stage", "penguin"].includes(form) ||
+          !input.ultimateFinishes[character]?.[form] ||
+          shots[character]?.[form] ||
+          !valid.test(output) ||
+          !output.endsWith(".webp") ||
+          !Number.isSafeInteger(item.bytes) ||
+          !item.sha256 ||
+          !Number.isFinite(focus) ||
+          focus < 0 ||
+          focus > 1
+        )
+          throw new Error(
+            "Invalid " + directory + " shot: " + character + " " + form,
+          );
+        const forms = (shots[character] ??= {});
+        forms[form] = { src: output, focus };
+        sources.set(output, { file: join(folder, output.slice(7)), ...item });
+      }
     }
     input.showcaseArts = {};
+    input.resultFocus = {};
     for (const [id, forms] of Object.entries(input.ultimateFinishes)) {
-      input.showcaseArts[id] = Object.fromEntries(
-        Object.entries(forms).map(([form, scene]) => [form, scene.art]),
-      );
+      input.showcaseArts[id] = {};
+      input.resultFocus[id] = {};
+      for (const [form, scene] of Object.entries(forms)) {
+        const shot = results[id]?.[form];
+        if (!shot || !input.previewCloseups[id]?.[form])
+          throw new Error("Missing character shot: " + id + " " + form);
+        scene.art = shot.src;
+        input.showcaseArts[id][form] = shot.src;
+        input.resultFocus[id][form] = shot.focus;
+      }
     }
-    input.showcaseArts[0].normal = closeups.get(0);
-    input.showcaseArts[2].normal = closeups.get(2);
-    input.ultimateFinishes[2].normal.art = closeups.get(2);
-    input.ultimateFinishes[1].normal.art = closeups.get(1);
     input.ultimateFinishes[1].normal.line = "所以我要亲手结束它";
-    input.finishArts = { 1: closeups.get(1) };
+    delete input.finishArts;
     delete input.soyoFinishArt;
     delete input.uikaFinishArt;
     remapFrames(input, layouts);

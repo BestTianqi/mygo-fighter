@@ -97,7 +97,7 @@ for (const variant of ["full", "lite"]) {
     "transformMusic",
   ])
     assert.deepEqual(a[k], raw[k]);
-  const { showcaseArts, previewCloseups, ...otherAssets } = a;
+  const { showcaseArts, previewCloseups, resultFocus, ...otherAssets } = a;
   assert.deepEqual(
     Object.keys(previewCloseups),
     Object.keys(raw.ultimateFinishes),
@@ -130,7 +130,21 @@ for (const variant of ["full", "lite"]) {
     }
   }
   assert.notEqual(showcaseArts[2].normal, showcaseArts[2].penguin);
-  assert.notEqual(a.finishArts[1], showcaseArts[1].normal);
+  assert.equal(a.previewCloseups[1].normal.src, showcaseArts[1].normal);
+  const oldPaintings = new Set(
+    Object.values(raw.ultimateFinishes).flatMap((forms) =>
+      Object.values(forms).map((scene) => scene.art),
+    ),
+  );
+  assert(!a.finishArts && !a.uikaFinishArt && !a.soyoFinishArt);
+  for (const [id, forms] of Object.entries(showcaseArts)) {
+    for (const [form, src] of Object.entries(forms)) {
+      assert(!oldPaintings.has(src), "Unreviewed victory painting " + src);
+      const focus = resultFocus[id][form];
+      assert(Number.isFinite(focus) && focus >= 0 && focus <= 1);
+    }
+    if (forms.stage) assert.notEqual(forms.stage, forms.normal);
+  }
   assert.notEqual(previewCloseups[2].normal.src, showcaseArts[2].normal);
   const refs = mediaUrls(a);
   const files = await readdir(join(web, "media"));
@@ -173,14 +187,13 @@ for (const variant of ["full", "lite"]) {
       join(root, "assets/optimized-web/cinema/manifest.json"),
     );
     const clips = approved.entries.filter((row) => row.mode === "film");
-    const sourceSkills = mediaUrls(raw.memeSkills);
-    const originalSkills = new Set(
-      approved.entries
-        .filter((row) => row.mode === "art" && sourceSkills.has(row.source))
-        .map((row) => row.source),
+    const review = new Map(approved.entries.map((row) => [row.source, row]));
+    const videoUrls = new Set(
+      approved.entries.map((row) =>
+        row.mode === "original" ? row.source : row.output,
+      ),
     );
-    assert.equal(films.length, clips.length + originalSkills.size);
-    for (const url of originalSkills) assert(refs.has(url));
+    assert.deepEqual(new Set(films.map((file) => "/media/" + file)), videoUrls);
     assert(clips.length > 0);
     for (const row of clips) {
       assert(refs.has(row.output) && !refs.has(row.source));
@@ -199,9 +212,22 @@ for (const variant of ["full", "lite"]) {
           finish.line,
           id === "1" ? "所以我要亲手结束它" : base.line,
         );
-        if (id === "1") assert.equal(finish.art, a.finishArts[1]);
-        else if (id !== "0") assert.equal(finish.art, a.showcaseArts[id][form]);
-        assert(finish.video || (finish.motionArt && finish.art));
+        assert.equal(finish.art, a.showcaseArts[id][form]);
+        assert(finish.video && !finish.motionArt);
+        const row = review.get(base.video);
+        assert.equal(finish.video, row.output ?? base.video);
+        assert.equal(!!finish.embeddedSubtitles, !!row.embeddedSubtitles);
+        if (["10", "11", "13", "14"].includes(id)) {
+          assert.equal(row.mode, "portrait");
+          assert.equal(
+            row.sourceSha256.slice(0, 20),
+            base.video.split("/").at(-1).split(".")[0],
+          );
+        }
+        if (id === "12" || id === "15") {
+          assert.equal(finish.video, base.video);
+          assert(finish.embeddedSubtitles);
+        }
       }
     }
   }

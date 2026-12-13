@@ -61,26 +61,27 @@ export function projectEdition(input, edition, cinema) {
   data.edition = edition;
   const lite = edition === "lite";
   const lookup = new Map(cinema.map((item) => [item.source, item]));
-  function change(scene, skill = false) {
+  function change(scene) {
     const src = scene.video ?? data[scene.videoRef];
-    if (lite) delete scene.motionArt;
+    delete scene.motionArt;
     if (!src) return;
     delete scene.videoRef;
     delete scene.video;
     delete scene.videoRate;
     if (lite) return;
     const entry = lookup.get(src);
-    if (entry?.mode === "film" && entry.output) scene.video = entry.output;
-    else if (entry?.mode === "art" && skill) scene.video = src;
-    else if (entry?.mode === "art") scene.motionArt = true;
+    if (entry?.mode === "original") scene.video = src;
+    else if (entry?.output && ["film", "portrait"].includes(entry.mode))
+      scene.video = entry.output;
     else throw new Error("Missing cinema review for " + src);
+    if (entry.embeddedSubtitles) scene.embeddedSubtitles = true;
   }
   for (const { slots, variants } of Object.values(data.memeSkills))
     for (const entry of [
       ...Object.values(slots ?? {}),
       ...Object.values(variants ?? {}),
     ])
-      if (entry) change(entry, true);
+      if (entry) change(entry);
   delete data.soyoSuperVideo;
   if (lite) {
     delete data.ultimateFinishes;

@@ -100,7 +100,13 @@
     },
     {
       "source": "/media/278683366bad86c913e1.mp4",
-      "mode": "art"
+      "mode": "portrait",
+      "output": "/media/0b6094934a573477d453.mp4",
+      "sha256": "0b6094934a573477d45336af23558da977116a9750671d41c12c3f3a3f6aa7cb",
+      "bytes": 175983,
+      "sourceSha256": "278683366bad86c913e1accc69e5b65fed28932d95d132e17be26d38d4ba5bb7",
+      "width": 640,
+      "height": 360
     },
     {
       "source": "/media/2b0fa261b47d35446e7d.mp4",
@@ -128,7 +134,8 @@
     },
     {
       "source": "/media/2ed3ff2452b9a3e7cc26.mp4",
-      "mode": "art"
+      "mode": "original",
+      "embeddedSubtitles": true
     },
     {
       "source": "/media/44f1d807c456334de53a.mp4",
@@ -156,15 +163,21 @@
     },
     {
       "source": "/media/4d6312dda0dc0e9ad3cf.mp4",
-      "mode": "art"
+      "mode": "portrait",
+      "output": "/media/2ff9e665f78c02b57975.mp4",
+      "sha256": "2ff9e665f78c02b5797511e972c5ba755e9a7182381801edefdc320440de4e19",
+      "bytes": 142135,
+      "sourceSha256": "4d6312dda0dc0e9ad3cf0f2d6265a67c6f32c62f723bdba4780a90efed6f95cf",
+      "width": 640,
+      "height": 360
     },
     {
       "source": "/media/569fbd155caf9350f84a.mp4",
-      "mode": "art"
+      "mode": "original"
     },
     {
       "source": "/media/5bbaba9a550783893f31.mp4",
-      "mode": "art"
+      "mode": "original"
     },
     {
       "source": "/media/5fd9f00beffaf38cfb58.mp4",
@@ -233,11 +246,18 @@
     },
     {
       "source": "/media/6918f02b7fbd8fd10581.mp4",
-      "mode": "art"
+      "mode": "portrait",
+      "output": "/media/183c3d20bc8ec4aa36bf.mp4",
+      "sha256": "183c3d20bc8ec4aa36bf9afa6dccfe806d4df8458b957ca6d3480c8ffc50da3f",
+      "bytes": 239148,
+      "sourceSha256": "6918f02b7fbd8fd10581b00b962172a77f9d31530e8420639f57fcb44f176281",
+      "width": 640,
+      "height": 360
     },
     {
       "source": "/media/6c7dddf8caf9777e60e9.mp4",
-      "mode": "art"
+      "mode": "original",
+      "embeddedSubtitles": true
     },
     {
       "source": "/media/6e5bbd6e9c06dd80bfc6.mp4",
@@ -487,7 +507,7 @@
     },
     {
       "source": "/media/a44f541e6c14dbf98444.mp4",
-      "mode": "art"
+      "mode": "original"
     },
     {
       "source": "/media/d92773e7d298b85ea052.mp4",
@@ -515,11 +535,17 @@
     },
     {
       "source": "/media/db82516c63c509f94341.mp4",
-      "mode": "art"
+      "mode": "original"
     },
     {
       "source": "/media/dcf88d689cb42c91d334.mp4",
-      "mode": "art"
+      "mode": "portrait",
+      "output": "/media/e004eaa45fc28ccb6471.mp4",
+      "sha256": "e004eaa45fc28ccb647126e9992a794bbd2232cfaf081ac2013076e31d66c078",
+      "bytes": 70366,
+      "sourceSha256": "dcf88d689cb42c91d334389d43e8e1872f0364c38861e40344623f396ea424d0",
+      "width": 640,
+      "height": 360
     },
     {
       "source": "/media/e0983e6d012259865af1.mp4",
@@ -588,7 +614,7 @@
     },
     {
       "source": "/media/e9c7e630ddd99923d5ca.mp4",
-      "mode": "art"
+      "mode": "original"
     },
     {
       "source": "/media/ed3896010d7cdf4658a1.mp4",
@@ -657,11 +683,11 @@
     },
     {
       "source": "/media/fac4bdc8288d3fc6156f.mp4",
-      "mode": "art"
+      "mode": "original"
     },
     {
       "source": "/media/ff5834191411b0a96346.mp4",
-      "mode": "art"
+      "mode": "original"
     }
   ]
 }

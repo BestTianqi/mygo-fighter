@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "character": 0,
+      "form": "normal",
+      "output": "/media/aad44b029dedeb00e780.webp",
+      "sha256": "aad44b029dedeb00e780f21c6ebb1cf2085ada93a1f9d155109ef07187645ff8",
+      "bytes": 63358,
+      "focus": 0.49,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 10000,
+      "crop": [
+        1088,
+        612,
+        70,
+        40
+      ]
+    },
+    {
+      "character": 2,
+      "form": "penguin",
+      "output": "/media/af10c833482a4f533f54.webp",
+      "sha256": "af10c833482a4f533f546a58bc956dcd499c5494242eed91668ad1daa79ce6e5",
+      "bytes": 63928,
+      "focus": 0.51,
+      "source": "assets/reference/tomori-penguin-reference.gif",
+      "frame": 9,
+      "crop": [
+        256,
+        144,
+        8,
+        10
+      ]
+    },
+    {
+      "character": 3,
+      "form": "normal",
+      "output": "/media/b3789da97000d1d87b90.webp",
+      "sha256": "b3789da97000d1d87b90cf64d3964306facd4ac5d6ea930b1abc4bbd915aee4b",
+      "bytes": 49052,
+      "focus": 0.5,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 16500,
+      "crop": [
+        1440,
+        810,
+        426,
+        48
+      ]
+    },
+    {
+      "character": 4,
+      "form": "normal",
+      "output": "/media/f5c5454d1fd8427e5556.webp",
+      "sha256": "f5c5454d1fd8427e5556ded80116b5fa8cd95b227887bf3ba025f0e9c3b8ae17",
+      "bytes": 47972,
+      "focus": 0.46,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 9875,
+      "crop": [
+        1664,
+        936,
+        250,
+        0
+      ]
+    },
+    {
+      "character": 5,
+      "form": "normal",
+      "output": "/media/d95f7ce8f15916a56d59.webp",
+      "sha256": "d95f7ce8f15916a56d59923bfbd68af936bccffbf3ebe4459c9ffe0d91f43fa7",
+      "bytes": 44286,
+      "focus": 0.51,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 25625
+    },
+    {
+      "character": 5,
+      "form": "stage",
+      "output": "/media/962a85d79f0030a1c216.webp",
+      "sha256": "962a85d79f0030a1c216dbe07401e5229029705ca505be332b47ace57b6bfd5c",
+      "bytes": 39760,
+      "focus": 0.51,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 13 (1080p) [05B83F4C].mkv",
+      "frame": 36250,
+      "crop": [
+        1056,
+        594,
+        366,
+        0
+      ]
+    },
+    {
+      "character": 6,
+      "form": "normal",
+      "output": "/media/3a5ae48a45eec98a22b2.webp",
+      "sha256": "3a5ae48a45eec98a22b2cfd3fd9697dface1b6ead5ade23ceccbc0e0e4dce3dd",
+      "bytes": 54254,
+      "focus": 0.46,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 12 (1080p) [ABCC0641].mkv",
+      "frame": 5250,
+      "crop": [
+        1536,
+        864,
+        310,
+        0
+      ]
+    },
+    {
+      "character": 6,
+      "form": "stage",
+      "output": "/media/e49d3f8e7c49290fc242.webp",
+      "sha256": "e49d3f8e7c49290fc242bfb9e897c5c3dba9ede2f4e3dd653284087a0e932a44",
+      "bytes": 75634,
+      "focus": 0.52,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 01 (1080p) [3A6F4B2C].mkv",
+      "frame": 8375
+    },
+    {
+      "character": 7,
+      "form": "normal",
+      "output": "/media/f164d3b9b509a036358c.webp",
+      "sha256": "f164d3b9b509a036358cc4ed98c515245016eb78e89586fcf0b4a67af5fdeb6e",
+      "bytes": 43110,
+      "focus": 0.53,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 01 (1080p) [3A6F4B2C].mkv",
+      "frame": 11250,
+      "crop": [
+        1536,
+        864,
+        384,
+        0
+      ]
+    },
+    {
+      "character": 7,
+      "form": "stage",
+      "output": "/media/db106aee37ea1e5bb28d.webp",
+      "sha256": "db106aee37ea1e5bb28d9789e7b525e53690a2d50d7b96004720061a9a6774e7",
+      "bytes": 69080,
+      "focus": 0.48,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 01 (1080p) [3A6F4B2C].mkv",
+      "frame": 4500,
+      "crop": [
+        1600,
+        900,
+        24,
+        0
+      ]
+    },
+    {
+      "character": 8,
+      "form": "normal",
+      "output": "/media/59f88c9703fc956a8154.webp",
+      "sha256": "59f88c9703fc956a8154fb39539a8dcc9193b647c915c85d2c472333626d8954",
+      "bytes": 48880,
+      "focus": 0.49,
+      "source": "mp4/[Okay-Subs] BanG Dream! It's MyGO!!!!! - 06 (BD 1080p) [49CD6A27].mp4",
+      "frame": 6500,
+      "crop": [
+        1568,
+        882,
+        10,
+        188
+      ]
+    },
+    {
+      "character": 8,
+      "form": "stage",
+      "output": "/media/fdae004c5e234560d75e.webp",
+      "sha256": "fdae004c5e234560d75ecc6616e53a03531cf7702da95670659f4a4cf8dadeb6",
+      "bytes": 35400,
+      "focus": 0.54,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+      "frame": 11625
+    },
+    {
+      "character": 9,
+      "form": "normal",
+      "output": "/media/0ce9fc35fb581d0eca29.webp",
+      "sha256": "0ce9fc35fb581d0eca2984abb809dac5682122e30876105062ec5016c0a57f67",
+      "bytes": 35356,
+      "focus": 0.5,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 08 (1080p) [6CF3A3E3].mkv",
+      "frame": 23375,
+      "crop": [
+        1568,
+        882,
+        218,
+        116
+      ]
+    },
+    {
+      "character": 9,
+      "form": "stage",
+      "output": "/media/993415c6f28e614862a6.webp",
+      "sha256": "993415c6f28e614862a67436b6dd41175a285eae2203d36727cb00d7c62aa096",
+      "bytes": 75410,
+      "focus": 0.52,
+      "source": "BanG Dream! Ave Mujica/[SubsPlease] BanG Dream! Ave Mujica - 01 (1080p) [3A6F4B2C].mkv",
+      "frame": 30375
+    },
+    {
+      "character": 10,
+      "form": "normal",
+      "output": "/media/ab3d57ebcd964cbdf116.webp",
+      "sha256": "ab3d57ebcd964cbdf1161b8da91f570ed0b19e43d0e2f276530c0d14dfb6fbb9",
+      "bytes": 57018,
+      "focus": 0.5,
+      "source": "assets/meme-media/arale-story/arale-dream-cutin.mp4",
+      "frame": 36,
+      "crop": [
+        352,
+        198,
+        392,
+        112
+      ]
+    },
+    {
+      "character": 11,
+      "form": "normal",
+      "output": "/media/d72a3f36e669ac1a7ade.webp",
+      "sha256": "d72a3f36e669ac1a7ade09fd59dbf7cdad6b1c660a203080a08c9fbfa5de9de4",
+      "bytes": 35112,
+      "focus": 0.51,
+      "source": "assets/meme-media/mewtype-super-scenes/ritsu-super.mp4",
+      "frame": 84,
+      "crop": [
+        480,
+        270,
+        208,
+        188
+      ]
+    },
+    {
+      "character": 12,
+      "form": "normal",
+      "output": "/media/f6ffccaee8885938f30b.webp",
+      "sha256": "f6ffccaee8885938f30b528659c4fc3e1e85c1d1e18c08de9fc12b24642eeb39",
+      "bytes": 46124,
+      "focus": 0.49,
+      "source": "frontend/public/media/2ed3ff2452b9a3e7cc26.mp4",
+      "frame": 4,
+      "crop": [
+        352,
+        198,
+        236,
+        38
+      ]
+    },
+    {
+      "character": 13,
+      "form": "normal",
+      "output": "/media/2b7953b72725b332ce71.webp",
+      "sha256": "2b7953b72725b332ce715a639d5f08b756a9b484d153c1c54fd158ec7a9ed9a6",
+      "bytes": 42338,
+      "focus": 0.51,
+      "source": "assets/meme-media/research-mewtype/yuno-p.mp4",
+      "frame": 58,
+      "crop": [
+        256,
+        144,
+        90,
+        94
+      ]
+    },
+    {
+      "character": 14,
+      "form": "normal",
+      "output": "/media/73c5af1254daf723d9b1.webp",
+      "sha256": "73c5af1254daf723d9b1592a66d966c8f53a45573a750153da9ee90cb86cb28c",
+      "bytes": 37964,
+      "focus": 0.5,
+      "source": "assets/finish-art/v2/videos/nonoka.mp4",
+      "frame": 53,
+      "crop": [
+        192,
+        108,
+        224,
+        62
+      ]
+    },
+    {
+      "character": 15,
+      "form": "normal",
+      "output": "/media/a04861e5664467de1dd2.webp",
+      "sha256": "a04861e5664467de1dd26976c23e331c2c30a5323620745f943a094ed92aeea2",
+      "bytes": 29486,
+      "focus": 0.5,
+      "source": "assets/meme-media/selected-ultimate-backgrounds/viola-super.mp4",
+      "frame": 7,
+      "crop": [
+        608,
+        342,
+        16,
+        6
+      ]
+    }
+  ]
+}

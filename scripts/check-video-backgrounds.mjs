@@ -174,14 +174,17 @@ try {
       const lite = finishProps(0, side);
       lite.assets.edition = "lite";
       assert.equal(module.exports.renderFinish(lite), "");
-      const backdrop = finishProps(100, side);
-      backdrop.assets.ultimateFinishes[0].normal = {
-        art: "/art.webp",
-        motionArt: true,
+      const subtitled = finishProps(1200, side);
+      subtitled.assets.ultimateFinishes[0].normal = {
+        video: "/subtitled.mp4",
+        line: "Test line",
+        embeddedSubtitles: true,
       };
-      const motion = module.exports.renderFinish(backdrop);
-      assert.match(motion, /data-motion-backdrop/);
-      assert.doesNotMatch(motion, /data-finish-foreground|<video/);
+      const original = module.exports.renderFinish(subtitled);
+      assert.match(original, /subtitled\.mp4/);
+      assert.doesNotMatch(original, /Test line|data-motion-backdrop|<img/);
+      subtitled.assets.ultimateFinishes[0].normal.embeddedSubtitles = false;
+      assert.match(module.exports.renderFinish(subtitled), /Test line/);
       const normal = module.exports.renderFinish(
         finishProps(1400, side, false),
       );

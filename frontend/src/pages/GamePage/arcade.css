@@ -904,9 +904,6 @@
   background: #2b1d25;
   min-height: 15rem;
 }
-.result-art .fighter-art[data-closeup="false"] img {
-  --picture: max(145cqw, 210cqh);
-}
 .result-art ~ .fight-menu-body {
   padding: clamp(0.8rem, 2.5vw, 2.25rem);
 }

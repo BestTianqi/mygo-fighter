@@ -5,6 +5,15 @@ import { ultimateFinishFor } from "./ultimateFinishFor";
 
 export const soyoVictoryLine = "所以我要亲手结束它";
 
+export function resultFocusFor(assets: Assets, fighter: FighterIdentity) {
+  const form = fighter.stageForm
+    ? "stage"
+    : fighter.penguin
+      ? "penguin"
+      : "normal";
+  return assets.resultFocus?.[fighter.character]?.[form] ?? 0.5;
+}
+
 /** The normal cast and alternate forms share the same art in both editions. */
 export function showcaseArtFor(assets: Assets, fighter: FighterIdentity) {
   const id = fighter.character;

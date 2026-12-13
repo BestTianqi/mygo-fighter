@@ -3,6 +3,6 @@ export interface UltimateFinishPresentation {
   voice?: string;
   line?: string;
   video?: string;
-  motionArt?: boolean;
+  embeddedSubtitles?: boolean;
   durationMs?: number;
 }

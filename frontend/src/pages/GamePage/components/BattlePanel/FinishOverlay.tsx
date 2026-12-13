@@ -1,11 +1,14 @@
 import type { Assets } from "../../../../assets/objects/Assets";
 import { teamSizeFor } from "../../../../game/battleRules";
 import { ROSTER, ROUND_END_TIMING } from "../../../../game/engine";
-import { finishArtFor, soyoVictoryLine } from "../../functions/finishArtFor";
+import {
+  finishArtFor,
+  resultFocusFor,
+  soyoVictoryLine,
+} from "../../functions/finishArtFor";
 import { ultimateFinishFor } from "../../functions/ultimateFinishFor";
 import type { GameView } from "../../objects/GameView";
 import { backgroundVideoEnabled } from "../../runtime/display/backgroundVideoEnabled";
-import { MotionBackdrop } from "./MotionBackdrop";
 import { FinishBackground } from "./FinishBackground";
 import { finishMotion } from "./functions/finishMotion";
 
@@ -33,7 +36,6 @@ export function FinishOverlay({
     if (!scene) return null;
     const time = view.finishVideoMs;
     const playVideo = !!scene.video && backgroundVideoEnabled();
-    const animated = !playVideo && !!scene.motionArt;
     const leaving = view.phaseMs < ROUND_END_TIMING.ultimateExit;
     const line = finish.finisher.character === 1 ? soyoVictoryLine : scene.line;
     return (
@@ -42,7 +44,7 @@ export function FinishOverlay({
         data-finish-attack={finish.finisher.attack}
         data-finish-scene="true"
         data-winner-side={finish.winner}
-        className={`${className} pointer-events-none overflow-hidden [container-type:size] ${playVideo || animated ? "bg-black" : ""}`}
+        className={`${className} pointer-events-none overflow-hidden [container-type:size] ${playVideo ? "bg-black" : ""}`}
         style={{
           opacity:
             time === null
@@ -61,15 +63,7 @@ export function FinishOverlay({
             paused={view.paused}
           />
         )}
-        {animated && (
-          <MotionBackdrop
-            src={scene.art}
-            timeMs={time ?? 0}
-            durationMs={scene.durationMs ?? 2500}
-            line={line}
-          />
-        )}
-        {!animated && line && time !== null && (
+        {line && time !== null && !(playVideo && scene.embeddedSubtitles) && (
           <p className="absolute inset-x-[7%] bottom-[7%] text-center font-bold text-balance text-white text-shadow-lg text-shadow-black [font-size:clamp(13px,2.1cqw,34px)] portrait:bottom-[20%] portrait:text-base">
             {line}
           </p>
@@ -84,14 +78,7 @@ export function FinishOverlay({
   const left = finish.winner === 0;
   const finishArt = winner ? finishArtFor(assets, winner) : "";
   const line = winner?.character === 1 ? soyoVictoryLine : undefined;
-  const closeup =
-    winner?.character === 1 ||
-    winner?.character === 0 ||
-    (winner?.character === 2 && !winner.penguin);
-  // Position each close-up away from the verdict. The mirrored side inherits
-  // the same crop; on a portrait screen the title moves below the face.
-  const focus =
-    winner?.character === 0 ? "67%" : winner?.character === 1 ? "40%" : "50%";
+  const focus = winner ? resultFocusFor(assets, winner) : 0.5;
   const transitionDuration = view.paused || reducedMotion ? "0ms" : "34ms";
   return (
     <div
@@ -115,13 +102,9 @@ export function FinishOverlay({
             src={finishArt}
             alt={`${ROSTER[winner.character].name} · 获胜`}
             draggable={false}
-            className={`absolute inset-y-0 h-full object-cover transition-transform ease-linear motion-reduce:transition-none ${left ? "left-0" : "right-0"} ${
-              closeup
-                ? "w-[69%] [mask-image:linear-gradient(to_right,black_69%,transparent)] portrait:h-[67%] portrait:w-full portrait:[mask-image:linear-gradient(to_bottom,black_73%,transparent)]"
-                : "w-full object-[24%_top]"
-            }`}
+            className={`absolute inset-y-0 h-full w-[69%] object-cover [mask-image:linear-gradient(to_right,black_69%,transparent)] transition-transform ease-linear motion-reduce:transition-none portrait:h-[67%] portrait:w-full portrait:[mask-image:linear-gradient(to_bottom,black_73%,transparent)] ${left ? "left-0" : "right-0"}`}
             style={{
-              objectPosition: closeup ? `${focus} center` : undefined,
+              objectPosition: `${focus * 100}% center`,
               transform: `translate3d(${motion.artX}%,0,0) scale(${motion.artScale})${!left ? " scaleX(-1)" : ""}`,
               transitionDuration,
             }}

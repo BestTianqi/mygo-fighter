@@ -96,6 +96,10 @@ export interface Assets {
     string,
     { normal: string; stage?: string; penguin?: string }
   >;
+  resultFocus?: Record<
+    string,
+    Partial<Record<"normal" | "stage" | "penguin", number>>
+  >;
   finishArts?: Record<string, string>;
   ultimateFinishes?: Record<string, Record<string, UltimateFinishPresentation>>;
   finishVoices?: Record<string, string>;
