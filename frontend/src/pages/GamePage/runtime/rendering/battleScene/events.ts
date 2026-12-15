@@ -1,9 +1,18 @@
-import { bandFor } from "../../../../../game/bands";
 import { MOVES, ROSTER } from "../../../../../game/engine";
 import type { CombatEvent } from "../../../../../game/objects/CombatEvent";
 import { presentationFor } from "../../../functions/presentationFor";
 import type { BattleSceneContext, ParticleEffect } from "./objects";
 import { fighterSprite } from "./sprites";
+
+const shieldNames: Record<number, string> = {
+  0: "钢板",
+  1: "护奏",
+  6: "茶会护盾",
+  10: "加油护盾",
+  13: "合奏屏障",
+  14: "元气护盾",
+};
+
 export function add(
   scene: BattleSceneContext,
   effect: Pick<ParticleEffect, "type" | "x" | "y" | "life" | "color"> &
@@ -58,7 +67,8 @@ export function consumeEvent(scene: BattleSceneContext, event: CombatEvent) {
   if (event.type === "attack") {
     const move = MOVES[event.attack ?? ""],
       presentation = presentationFor(scene.assets, f, event.attack ?? null);
-    if (presentation?.label && presentation.slot !== "p")
+    // Support actions announce the actual outcome once, at release.
+    if (presentation?.label && presentation.slot !== "p" && !move?.whenFull)
       burst(presentation.label, color, 230, 950);
     if (
       event.attack === "super" ||
@@ -171,14 +181,23 @@ export function consumeEvent(scene: BattleSceneContext, event: CombatEvent) {
       text: "硬直 2 秒",
     });
   if (event.type === "beatBoost") burst("四拍强化", "#ddc9ff", 175, 450);
+  if (event.type === "beat" && event.attack === "rikiCalibrate")
+    burst(`节拍 ${event.beats}/4`, "#ddc9ff", 245, 800);
+  if (event.type === "supportFull" && event.name)
+    burst(event.name, color, 245, 800);
   if (event.type === "tune")
-    burst("+" + event.amount + " 共鸣", "#bce9c6", 170, 800);
+    burst("+" + event.amount + " 共鸣", "#bce9c6", 245, 800);
   if (event.type === "parfaitSplash")
     add(scene, { type: "parfaitSplash", x, y, life: 520, color: "#b4cf60" });
   if (event.type === "penguinStart" || event.type === "penguinEnd")
     burst(event.type === "penguinStart" ? "凑企鹅！" : "恢复原形", "#fff0c6");
   if (event.type === "heal")
-    burst("+" + event.amount + " 生命", "#aeefcf", 160, 950);
+    burst(
+      "+" + event.amount + " 生命",
+      "#aeefcf",
+      event.attack ? 160 : 245,
+      950,
+    );
   if (event.type === "lifestealStart")
     burst(
       `吸血 ${event.amount}% · ${(event.duration ?? 0) / 1000}秒`,
@@ -210,22 +229,14 @@ export function consumeEvent(scene: BattleSceneContext, event: CombatEvent) {
     add(scene, { type: "burst", x, y, life: 300, color: "#c4d9e5" });
   if (event.type === "shieldHit")
     add(scene, {
-      type:
-        event.broken && bandFor(f.character).id === "mygo"
-          ? "steelBreak"
-          : "burst",
+      type: event.broken && f.character === 0 ? "steelBreak" : "burst",
       x,
       y,
       life: event.broken ? 600 : 350,
       color: "#c4e9ff",
       text:
-        (f.character === 13
-          ? "合奏屏障"
-          : f.character === 14
-            ? "元气护盾"
-            : bandFor(f.character).id !== "mygo"
-              ? "茶会护盾"
-              : "钢板") + (event.broken ? "破碎" : " −" + event.absorbed),
+        (shieldNames[f.character] ?? "护盾") +
+        (event.broken ? "破碎" : " −" + event.absorbed),
     });
   if (event.type === "hit" || event.type === "clash") {
     const tint = event.blocked

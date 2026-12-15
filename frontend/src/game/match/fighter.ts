@@ -3,6 +3,7 @@ import type { Match } from "../engine";
 import type { Input } from "../objects/Input";
 import { startBufferedAttack } from "./bufferedAttack";
 import { strikeInput } from "./commands";
+import { advanceForm } from "./forms";
 import { integrateMovement, updateMovement } from "./movement";
 
 /** One fixed fighter step: timers, input/guard, buffered action, then movement. */
@@ -33,14 +34,7 @@ export function updateFighter(match: Match, side: number, input: Input): void {
     f.lifesteal.ms -= 10;
     if (f.lifesteal.ms <= 0) f.lifesteal = null;
   }
-  if (f.penguin) {
-    f.penguin.ms -= 10;
-    if (f.penguin.ms <= 0) match.endPenguin(side);
-  }
-  if (f.stageForm) {
-    f.stageForm.ms -= 10;
-    if (f.stageForm.ms <= 0) match.endStageForm(side);
-  }
+  const finishingForm = advanceForm(match, side);
   for (const key of Object.keys(f.moveCooldowns))
     f.moveCooldowns[key] = Math.max(0, f.moveCooldowns[key] - 10);
 
@@ -208,7 +202,8 @@ export function updateFighter(match: Match, side: number, input: Input): void {
   // feet; hitstun locks movement after contact regardless of guard source.
   const plantedGuard = f.guard && !!input.guard;
   if (!f.stun && !f.knockdown && !f.landingRecovery) {
-    startBufferedAttack(match, side, input, ground, plantedGuard, direction);
+    if (!finishingForm)
+      startBufferedAttack(match, side, input, ground, plantedGuard, direction);
     if (match.superIntro) {
       f.pressIds = { ...input.pressIds };
       return;

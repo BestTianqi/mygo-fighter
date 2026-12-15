@@ -1,4 +1,3 @@
-import { bandFor } from "../../../../../game/bands";
 import { MOVES } from "../../../../../game/engine";
 import { drawNonokaShield } from "../drawNonokaSkills";
 import { drawAraleShield } from "../drawAraleSkills";
@@ -7,13 +6,18 @@ export function drawShield(scene: BattleSceneContext, side: number) {
   const f = scene.match.fighters[side],
     steel = f.shield;
   if (!steel || scene.match.phase !== "fighting") return;
-  if (bandFor(f.character).id !== "mygo") {
+  if (f.character !== 0) {
     scene.ctx.save();
     scene.ctx.translate(f.x + f.facing * 58, 438 - f.y - 110);
     scene.ctx.globalAlpha = Math.min(1, steel.ms / 200);
-    scene.ctx.strokeStyle = f.character === 13 ? "#ff91d6" : "#e1d7ff";
-    scene.ctx.fillStyle = "#adbbef25";
-    scene.ctx.shadowColor = "#d4caff";
+    const soyo = f.character === 1;
+    scene.ctx.strokeStyle = soyo
+      ? "#a4e8c7"
+      : f.character === 13
+        ? "#ff91d6"
+        : "#e1d7ff";
+    scene.ctx.fillStyle = soyo ? "#87dcb735" : "#adbbef25";
+    scene.ctx.shadowColor = soyo ? "#87dcb7" : "#d4caff";
     scene.ctx.shadowBlur = scene.reducedMotion ? 0 : steel.hitMs ? 22 : 8;
     if (f.character === 10) {
       drawAraleShield(scene.ctx, steel.hp);
@@ -48,7 +52,7 @@ export function drawShield(scene: BattleSceneContext, side: number) {
     scene.ctx.fillRect(-27, -130, (54 * steel.hp) / 24, 5);
     scene.ctx.font = 'bold 10px "Segoe UI",sans-serif';
     scene.ctx.fillText(
-      (f.character === 13 ? "合奏 " : "茶会 ") + steel.hp,
+      (soyo ? "护奏 " : f.character === 13 ? "合奏 " : "茶会 ") + steel.hp,
       0,
       -138,
     );

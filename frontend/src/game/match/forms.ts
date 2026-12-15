@@ -1,6 +1,22 @@
 import { bandFor, MOVES } from "../combatData";
 import type { Match } from "../engine";
 
+/** At zero, finish only the already committed form action. A hit or KO
+ * can still interrupt it. No cancellation can chain into extra form time. */
+export function advanceForm(match: Match, side: number): boolean {
+  const f = match.fighters[side];
+  const timer = f.penguin ?? f.stageForm;
+  if (!timer) return false;
+  timer.ms = Math.max(0, timer.ms - 10);
+  if (timer.ms) return false;
+  const move = MOVES[f.attack ?? ""];
+  if (move && (f.penguin ? move.penguinOnly : move.form === "stage"))
+    return true;
+  if (f.penguin) match.endPenguin(side);
+  else match.endStageForm(side);
+  return false;
+}
+
 export function endStageForm(match: Match, side: number): void {
   const f = match.fighters[side];
   if (!f.stageForm) return;

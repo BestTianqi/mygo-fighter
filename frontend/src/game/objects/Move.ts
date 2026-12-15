@@ -15,6 +15,7 @@ export interface Move {
     | "super"
     | "throw"
     | "utility"
+    | "support"
     | "movement"
     | "transformation"
     | "defense";
@@ -81,6 +82,10 @@ export interface Move {
   projectileVy?: number;
   projectileGravity?: number;
   energyGain?: number;
+  beatGain?: number;
+  whenFull?:
+    | { name: string; durability: number; lifetime: number }
+    | { name: string; wave: string; damage: number };
   // Internal follow-up projectiles share their parent skill's hit count.
   resonanceHits?: number;
   penguinNormal?: boolean;

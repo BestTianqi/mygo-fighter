@@ -142,6 +142,8 @@ export function registerMoves(MOVES: Record<string, Move>): void {
       start: 150,
       end: 170,
       damage: 0,
+      beatGain: 2,
+      whenFull: { name: "满拍·余震", wave: "rikiShock", damage: 12 },
       recast: 6000,
     },
     rikiEight: {

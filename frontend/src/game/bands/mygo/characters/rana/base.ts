@@ -211,6 +211,7 @@ export function registerMoves(MOVES: Record<string, Move>): void {
       end: 510,
       damage: 0,
       energyGain: 20,
+      whenFull: { name: "满弦·泛音", wave: "ranaPick", damage: 10 },
       recast: 8000,
     },
     ranaSuper: {

@@ -37,6 +37,7 @@ export type CombatEventType =
   | "stageFormEnd"
   | "stageFormStart"
   | "summon"
+  | "supportFull"
   | "teamAdvance"
   | "terrainHit"
   | "tune"

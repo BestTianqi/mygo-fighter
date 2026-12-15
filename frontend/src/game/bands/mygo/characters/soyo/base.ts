@@ -5,7 +5,7 @@ export function registerMoves(MOVES: Record<string, Move>): void {
   Object.assign(MOVES, {
     heal: {
       name: "归心·自愈",
-      command: "G / Delete（2P）",
+      command: "↓＋I / 2P ↓＋5",
       category: "support",
       soyoOnly: true,
       ground: true,
@@ -15,6 +15,7 @@ export function registerMoves(MOVES: Record<string, Move>): void {
       damage: 0,
       cost: 35,
       healing: 24,
+      whenFull: { name: "归心·护奏", durability: 24, lifetime: 3000 },
       recast: 12000,
     },
     soyoCutline: {

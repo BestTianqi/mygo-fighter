@@ -1,4 +1,4 @@
-import { bandFor, FEEL, profileFor } from "../combatData";
+import { bandFor, FEEL, MOVES, profileFor } from "../combatData";
 import type { Fighter } from "../objects/Fighter";
 import type { Match } from "../engine";
 
@@ -13,7 +13,10 @@ export const movementSpeed = (match: Match, fighter: Fighter) =>
   profileFor(fighter).speed * match.options.rules.speedMultiplier;
 export const outgoingMultiplier = (f: Fighter, attack: string) => {
   const transform = bandFor(f.character).transform;
-  return transform && f.stageForm && attack !== transform.move
+  // Projectiles and traps can connect after the stage action has ended.
+  return transform &&
+    attack !== transform.move &&
+    (f.stageForm || MOVES[attack]?.form === "stage")
     ? transform.damageMultiplier
     : 1;
 };

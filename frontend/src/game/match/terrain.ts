@@ -100,11 +100,10 @@ export function land(match: Match, f: Fighter, height: number): void {
     f.attack = null;
     f.cooldown = 60;
   }
-  if (f.attack === "dive" || f.attack === "ranaDive") {
-    f.attack = null;
-    f.cooldown = f.landingRecovery = f.contact ? 100 : 240;
-    f.contact = false;
-  }
+  // A short dive can reach a platform before its startup finishes. Let the
+  // normal contact pass test the landing frame before entering recovery.
+  if (f.attack === "dive" || f.attack === "ranaDive")
+    f.attackMs = Math.max(f.attackMs, MOVES[f.attack].start);
   if (f.attack === "penguinKick") {
     f.attack = null;
     f.cooldown = f.landingRecovery = f.contact ? 90 : 200;

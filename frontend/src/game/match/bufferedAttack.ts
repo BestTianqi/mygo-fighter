@@ -64,12 +64,9 @@ export function startBufferedAttack(
       (!move.penguinOnly || f.penguin) &&
       (!move.nativeOnly || !f.penguin) &&
       (name !== "summon" || !f.summons) &&
-      (name !== "heal" ||
-        (f.hp > 0 &&
-          f.hp < match.options.rules.maxHealth &&
-          !f.healCooldown)) &&
-      (name !== "ranaTune" || (!f.tuneCooldown && f.energy < 100)) &&
-      (name !== "rikiCalibrate" || (!f.calibrateCooldown && f.beats < 4))
+      (name !== "heal" || (f.hp > 0 && !f.healCooldown)) &&
+      (name !== "ranaTune" || !f.tuneCooldown) &&
+      (name !== "rikiCalibrate" || !f.calibrateCooldown)
     ) {
       const upgraded = band.beforeStart?.(match, f, name) ?? null;
       if (upgraded) {

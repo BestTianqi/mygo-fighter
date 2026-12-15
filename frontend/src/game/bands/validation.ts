@@ -72,7 +72,23 @@ export function validateCatalog(
           `Move ${key} of ${band.id} uses form "${move.form}", expected one of ${band.forms.join(", ")}`,
         );
       if (!has(key))
-        throw new Error(`Move ${key} of ${band.id} was not merged into the catalog`);
+        throw new Error(
+          `Move ${key} of ${band.id} was not merged into the catalog`,
+        );
+      if (move.category === "support") {
+        const extra = move.whenFull;
+        const gains = [move.healing, move.energyGain, move.beatGain];
+        if (
+          gains.filter((gain) => gain && gain > 0).length !== 1 ||
+          !extra?.name ||
+          !("wave" in extra
+            ? moves[extra.wave]?.projectile && extra.damage > 0
+            : extra.durability > 0 && extra.lifetime > 0)
+        )
+          throw new Error(
+            `Support move ${key} needs an effect below and at capacity`,
+          );
+      }
     }
     if (band.transform && !has(band.transform.move))
       throw new Error(

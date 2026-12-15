@@ -2,9 +2,35 @@ import { Dialog } from "../../../components/ui/Dialog";
 import { bandFor } from "../../../game/bands";
 import { bindingList } from "../../../game/controls";
 import { MOVES, ROSTER } from "../../../game/engine";
+import type { Move } from "../../../game/objects/Move";
 import type { GameView } from "../objects/GameView";
 import type { GameRuntime } from "../runtime/GameRuntime";
 import { OnlineGuide } from "./OnlineGuide";
+
+function effectHint(move: Move) {
+  const extra = move.whenFull;
+  if (extra) {
+    const gain = move.healing
+      ? `恢复 ${move.healing} 生命，满血`
+      : move.energyGain
+        ? `回复 ${move.energyGain} 共鸣，满共鸣`
+        : `积累 ${move.beatGain} 拍，满四拍`;
+    const effect =
+      "wave" in extra
+        ? `${extra.damage} 伤害${MOVES[extra.wave].groundShock ? "地波" : "音波"}`
+        : `${extra.durability} 点护盾，持续 ${extra.lifetime / 1000} 秒`;
+    return `${gain}时改为「${extra.name}」（${effect}）`;
+  }
+  if (move.counter) return "招架正面攻击，未触发时发射半伤音波";
+  if (move.durability)
+    return `正面吸收 ${move.durability} 点伤害，持续 ${move.lifetime! / 1000} 秒`;
+  if (move.lifestealBuff)
+    return `出拳后吸血 ${move.lifestealBuff.ratio * 100}% · ${move.lifestealBuff.duration / 1000}秒`;
+  if (move.airOnly) return "低空俯冲时，落地瞬间也能命中";
+  if (move.delayedArea) return `标记地面，${move.warning! / 1000} 秒后引爆`;
+  return null;
+}
+
 export function GameDialogs({
   view,
   runtime,
@@ -140,26 +166,28 @@ export function GameDialogs({
                   { move: "light", key: "J", key2: "1" },
                   { move: "heavy", key: "K", key2: "2" },
                   ...bindingList(f),
-                ].map((row, i) => (
-                  <tr key={i}>
-                    <td className="py-2.5 pr-3 font-mono text-ember">
-                      {row.key} / {row.key2}
-                    </td>
-                    <td className="py-2.5 pr-3 text-ivory">
-                      {MOVES[row.move]?.name ?? row.move}
-                      {MOVES[row.move]?.lifestealBuff && (
-                        <span className="mt-1 block text-[10px] text-ember">
-                          出拳后吸血{" "}
-                          {MOVES[row.move].lifestealBuff!.ratio * 100}% ·{" "}
-                          {MOVES[row.move].lifestealBuff!.duration / 1000}秒
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2.5 font-mono text-muted">
-                      {MOVES[row.move]?.cost ?? 0}
-                    </td>
-                  </tr>
-                ))}
+                ].map((row, i) => {
+                  const move = MOVES[row.move];
+                  const hint = effectHint(move);
+                  return (
+                    <tr key={i}>
+                      <td className="py-2.5 pr-3 font-mono text-ember">
+                        {row.key} / {row.key2}
+                      </td>
+                      <td className="py-2.5 pr-3 text-ivory">
+                        {move.name}
+                        {hint && (
+                          <span className="mt-1 block text-[11px] leading-relaxed text-ember">
+                            {hint}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 font-mono text-muted">
+                        {move.cost ?? 0}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             {f.character === 6 && (

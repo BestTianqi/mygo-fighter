@@ -2,7 +2,7 @@ import { MOVES, ROSTER, ROUND_END_TIMING, WORLD, bandFor } from "../combatData";
 import { activeFrame } from "../data/strikePose";
 import type { Match } from "../engine";
 import type { Input } from "../objects/Input";
-import type { Pulse } from "../objects/Move";
+import type { Move, Pulse } from "../objects/Move";
 import type { HitImpact } from "./hits";
 import { meleeImpact, meleeShape } from "./collision";
 import { resolveBrawlKOs, updateBrawlRespawns } from "./rounds";
@@ -142,6 +142,39 @@ export function step(match: Match, p1: Input, p2: Input, p3: Input = {}): void {
   resolveContacts(match, inputs);
 }
 
+// Test the resource on the release frame. Regeneration or another hit can
+// fill it during startup. Both outcomes use the same cost and recast timer.
+function releaseSupport(match: Match, side: number, move: Move): void {
+  const f = match.fighters[side];
+  const { maxHealth } = match.options.rules;
+  if (move.healing && f.hp < maxHealth) {
+    const amount = Math.min(move.healing, maxHealth - f.hp);
+    f.hp += amount;
+    match.events.push({ type: "heal", side, amount });
+  } else if (move.energyGain && f.energy < 100) {
+    const amount = Math.min(move.energyGain, 100 - f.energy);
+    f.energy += amount;
+    match.events.push({ type: "tune", side, amount });
+  } else if (move.beatGain && f.beats < 4) {
+    f.beats = Math.min(4, f.beats + move.beatGain);
+    match.events.push({
+      type: "beat",
+      side,
+      beats: f.beats,
+      attack: f.attack!,
+    });
+  } else {
+    const extra = move.whenFull!;
+    if ("wave" in extra)
+      match.spawnWave(side, extra.wave, { damage: extra.damage });
+    else {
+      f.shield = { hp: extra.durability, ms: extra.lifetime, hitMs: 0 };
+      match.events.push({ type: "shieldSummon", side });
+    }
+    match.events.push({ type: "supportFull", side, name: extra.name });
+  }
+}
+
 function resolveContacts(match: Match, inputs: Input[]): void {
   match.separate();
   match.updateBindings();
@@ -260,28 +293,8 @@ function resolveContacts(match: Match, inputs: Input[]): void {
       }
       continue;
     }
-    if (f.attack === "ranaTune") {
-      const amount = Math.min(move.energyGain!, 100 - f.energy);
-      f.energy += amount;
-      f.hit = true;
-      match.events.push({ type: "tune", side, amount });
-      continue;
-    }
-    if (f.attack === "rikiCalibrate") {
-      f.beats = Math.min(4, f.beats + 2);
-      f.hit = true;
-      match.events.push({ type: "beat", side, beats: f.beats });
-      continue;
-    }
-    if (f.attack === "heal") {
-      const amount = Math.min(
-        move.healing!,
-        match.options.rules.maxHealth - f.hp,
-      );
-      if (f.hp > 0) {
-        f.hp += amount;
-        match.events.push({ type: "heal", side, amount });
-      }
+    if (move.category === "support") {
+      releaseSupport(match, side, move);
       f.hit = true;
       continue;
     }
@@ -475,6 +488,13 @@ function resolveContacts(match: Match, inputs: Input[]): void {
   }
   for (const hit of hits)
     match.hit(hit.side, hit.attack, hit.x, hit.y, hit.impact, hit.target);
+  for (const f of match.fighters) {
+    if ((f.attack === "dive" || f.attack === "ranaDive") && match.grounded(f)) {
+      f.attack = null;
+      f.cooldown = f.landingRecovery = f.contact ? 100 : 240;
+      f.contact = false;
+    }
+  }
   // Grant after the opening strike, even on a whiff. Recasts refresh the
   // duration rather than stacking rates; a defeated caster cannot gain it.
   for (const buff of releaseBuffs) {
